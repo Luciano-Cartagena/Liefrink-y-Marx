@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+.nav-link {
+  position: relative;
+  font-size: 0.875rem;
+  letter-spacing: 0.02em;
+  color: #334155; /* slate-700 */
+  transition: color 0.25s ease;
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -6px;
+  height: 2px;
+  width: 0;
+  background-color: #2563eb;
+  transition: width 0.25s ease;
+}
+
+.nav-link:hover {
+  color: #2563eb;
+}
+
+.nav-link:hover::after {
+  width: 100%;
+}
+
+
+.mobile-link {
+  display: block;
+  padding: 14px 24px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #0f172a;          /* 🔑 clave */
+  background-color: white;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.mobile-link:hover {
+  background-color: #f5f5f5;
+}

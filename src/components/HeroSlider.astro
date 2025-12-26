@@ -1,0 +1,84 @@
+---
+import "swiper/css";
+import "swiper/css/navigation";
+import "swiper/css/pagination";
+---
+
+<section class="w-full">
+  <!-- Swiper container -->
+  <swiper-container
+    class="h-[420px] md:h-[520px]"
+    navigation="true"
+    pagination="true"
+    pagination-clickable="true"
+    loop="true"
+    autoplay-delay="6000"
+  >
+
+    <!-- SLIDE 1 -->
+<swiper-slide>
+
+  <!-- MOBILE -->
+  <div class="block md:hidden w-full">
+    <img
+      src="/assets/slider/slide1.jpg"
+      alt="Soluciones de voz y datos"
+      class="w-full h-auto"
+    />
+
+    <div class="w-full text-center py-6 bg-white">
+      <h2 class="text-lg font-semibold mb-3">
+        Soluciones de voz y datos
+      </h2>
+
+      <button
+        class="bg-blue-600 hover:bg-blue-700
+               text-white px-5 py-2
+               rounded-md text-sm font-medium transition"
+      >
+        VER MÁS
+      </button>
+    </div>
+  </div>
+
+  <!-- DESKTOP -->
+  <div
+    class="hidden md:flex relative w-full h-[80vh]
+           bg-cover bg-center bg-no-repeat
+           items-end"
+    style="background-image: url('/assets/slider/slide1.jpg');"
+  >
+    <div class="absolute inset-0 bg-black/40"></div>
+
+    <div class="relative z-10 w-full text-center pb-12 px-6">
+      <h2 class="text-white text-4xl lg:text-5xl font-semibold mb-4">
+        Soluciones de voz y datos
+      </h2>
+
+      <button
+        class="bg-blue-600 hover:bg-blue-700
+               text-white px-7 py-3
+               rounded-md font-medium transition"
+      >
+        VER MÁS
+      </button>
+    </div>
+  </div>
+
+</swiper-slide>
+
+
+
+
+    <!-- SLIDE 2 -->
+
+
+    <!-- Agregás hasta 5 slides -->
+  </swiper-container>
+</section>
+
+<!-- Swiper JS -->
+<script type="module" is:inline>
+  import { register } from "swiper/element/bundle";
+  register();
+</script>

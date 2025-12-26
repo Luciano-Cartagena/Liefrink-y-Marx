@@ -1,0 +1,112 @@
+<header
+  id="site-header"
+  class="w-full bg-white/90 backdrop-blur-md
+         shadow-[0_1px_0_rgba(0,0,0,0.05)]
+         sticky top-0 z-50"
+>
+  <!-- CONTENEDOR -->
+  <div
+    id="header-inner"
+    class="max-w-7xl mx-auto
+           flex items-center justify-between
+           px-6 py-4 transition-all duration-300"
+  >
+
+    <!-- LOGO -->
+    <img
+      id="logo"
+      src="/assets/logo.png"
+      alt="Liefrink y Marx"
+      class="h-14 w-auto transition-all duration-300"
+    />
+
+    <!-- ICONO HAMBURGUESA (MOBILE) -->
+    <div
+      id="menu-btn"
+      role="button"
+      aria-label="Abrir menú"
+      class="md:hidden cursor-pointer select-none
+             relative z-50 p-2"
+    >
+      <svg
+        class="w-7 h-7 text-gray-900"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        viewBox="0 0 24 24"
+      >
+        <path stroke-linecap="round" stroke-linejoin="round"
+              d="M4 6h16M4 12h16M4 18h16" />
+      </svg>
+    </div>
+
+    <!-- NAV DESKTOP -->
+    <nav
+      class="hidden md:flex gap-x-5 text-sm font-medium
+             pointer-events-none md:pointer-events-auto"
+    >
+      <a class="nav-link" href="/">Quines Somos</a>
+      <a class="nav-link" href="/">Marcas</a>
+      <a class="nav-link" href="/">Productos</a>
+      <a class="nav-link" href="/">Servicios</a>
+      <a class="nav-link" href="/">Valores</a>
+      <a class="nav-link" href="/">Como Comprar</a>
+      <a class="nav-link" href="/">Contacto</a>
+    </nav>
+  </div>
+
+  <!-- NAV MOBILE -->
+  <!-- NAV MOBILE -->
+<nav
+  id="mobile-menu"
+  class="md:hidden
+         absolute top-full left-0 w-full
+         bg-white border-t
+         transform -translate-y-full opacity-0
+         transition-all duration-300
+         z-40"
+>
+  <a class="mobile-link" href="/">QUIENES SOMOS</a>
+  <a class="mobile-link" href="/">MARCAS</a>
+  <a class="mobile-link" href="/">PRODUCTOS</a>
+  <a class="mobile-link" href="/">SERVICIOS</a>
+  <a class="mobile-link" href="/">VALORES</a>
+  <a class="mobile-link" href="/">COMO COMPRAR</a>
+  <a class="mobile-link" href="/">CONTACTO</a>
+</nav>
+
+</header>
+
+<script is:inline>
+  // MENU MOBILE
+  const btn = document.getElementById("menu-btn");
+  const menu = document.getElementById("mobile-menu");
+
+  btn?.addEventListener("click", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    menu.classList.toggle("-translate-y-full");
+    menu.classList.toggle("opacity-0");
+  });
+
+  // CERRAR MENU AL TOCAR LINK
+  menu?.querySelectorAll("a").forEach(link => {
+    link.addEventListener("click", () => {
+      menu.classList.add("-translate-y-full", "opacity-0");
+    });
+  });
+
+  // HEADER SHRINK AL SCROLL
+  const logo = document.getElementById("logo");
+  const inner = document.getElementById("header-inner");
+
+  window.addEventListener("scroll", () => {
+    if (window.scrollY > 60) {
+      inner.classList.replace("py-4", "py-2");
+      logo.classList.replace("h-14", "h-10");
+    } else {
+      inner.classList.replace("py-2", "py-4");
+      logo.classList.replace("h-10", "h-14");
+    }
+  });
+</script>
