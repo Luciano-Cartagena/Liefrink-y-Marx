@@ -1,0 +1,174 @@
+---
+// Componente de diálogo de confirmación elegante
+---
+
+<div id="confirm-dialog" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden z-50 transition-opacity duration-300">
+  <div class="flex items-center justify-center min-h-screen p-4">
+    <div class="bg-white rounded-lg shadow-xl max-w-md w-full transform transition-all duration-300 scale-95 opacity-0" id="confirm-dialog-content">
+      <!-- Icono -->
+      <div class="p-6 text-center">
+        <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full mb-4" id="confirm-icon-container">
+          <svg class="h-6 w-6" id="confirm-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+          </svg>
+        </div>
+        
+        <!-- Título -->
+        <h3 class="text-lg font-medium text-gray-900 mb-2" id="confirm-title">
+          ¿Estás seguro?
+        </h3>
+        
+        <!-- Mensaje -->
+        <p class="text-sm text-gray-500 mb-6" id="confirm-message">
+          Esta acción no se puede deshacer.
+        </p>
+        
+        <!-- Botones -->
+        <div class="flex space-x-3 justify-center">
+          <button
+            id="confirm-cancel-btn"
+            type="button"
+            class="px-4 py-2 bg-white border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors duration-150"
+          >
+            Cancelar
+          </button>
+          <button
+            id="confirm-accept-btn"
+            type="button"
+            class="px-4 py-2 rounded-lg text-white transition-colors duration-150"
+          >
+            Confirmar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  interface ConfirmOptions {
+    title?: string;
+    message?: string;
+    confirmText?: string;
+    cancelText?: string;
+    type?: 'danger' | 'warning' | 'info' | 'success';
+  }
+
+  // Función global para mostrar diálogo de confirmación
+  window.showConfirmDialog = function(options: ConfirmOptions = {}): Promise<boolean> {
+    return new Promise((resolve) => {
+      const dialog = document.getElementById('confirm-dialog');
+      const content = document.getElementById('confirm-dialog-content');
+      const title = document.getElementById('confirm-title');
+      const message = document.getElementById('confirm-message');
+      const acceptBtn = document.getElementById('confirm-accept-btn');
+      const cancelBtn = document.getElementById('confirm-cancel-btn');
+      const iconContainer = document.getElementById('confirm-icon-container');
+      const icon = document.getElementById('confirm-icon');
+      
+      if (!dialog || !content || !title || !message || !acceptBtn || !cancelBtn || !iconContainer || !icon) {
+        resolve(false);
+        return;
+      }
+      
+      // Configurar tipo
+      const type = options.type || 'warning';
+      const typeConfig = {
+        danger: {
+          iconBg: 'bg-red-100',
+          iconColor: 'text-red-600',
+          btnBg: 'bg-red-600 hover:bg-red-700',
+          iconPath: 'M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z'
+        },
+        warning: {
+          iconBg: 'bg-yellow-100',
+          iconColor: 'text-yellow-600',
+          btnBg: 'bg-yellow-600 hover:bg-yellow-700',
+          iconPath: 'M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z'
+        },
+        info: {
+          iconBg: 'bg-blue-100',
+          iconColor: 'text-blue-600',
+          btnBg: 'bg-blue-600 hover:bg-blue-700',
+          iconPath: 'M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z'
+        },
+        success: {
+          iconBg: 'bg-green-100',
+          iconColor: 'text-green-600',
+          btnBg: 'bg-green-600 hover:bg-green-700',
+          iconPath: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z'
+        }
+      };
+      
+      const config = typeConfig[type];
+      
+      // Aplicar estilos
+      iconContainer.className = `mx-auto flex items-center justify-center h-12 w-12 rounded-full mb-4 ${config.iconBg}`;
+      icon.setAttribute('class', `h-6 w-6 ${config.iconColor}`);
+      icon.querySelector('path')?.setAttribute('d', config.iconPath);
+      acceptBtn.className = `px-4 py-2 rounded-lg text-white transition-colors duration-150 ${config.btnBg}`;
+      
+      // Configurar textos
+      title.textContent = options.title || '¿Estás seguro?';
+      message.textContent = options.message || 'Esta acción no se puede deshacer.';
+      acceptBtn.textContent = options.confirmText || 'Confirmar';
+      cancelBtn.textContent = options.cancelText || 'Cancelar';
+      
+      // Mostrar diálogo con animación
+      dialog.classList.remove('hidden');
+      setTimeout(() => {
+        content.classList.remove('scale-95', 'opacity-0');
+        content.classList.add('scale-100', 'opacity-100');
+      }, 10);
+      
+      // Handlers
+      const handleAccept = () => {
+        closeDialog();
+        resolve(true);
+      };
+      
+      const handleCancel = () => {
+        closeDialog();
+        resolve(false);
+      };
+      
+      const closeDialog = () => {
+        content.classList.remove('scale-100', 'opacity-100');
+        content.classList.add('scale-95', 'opacity-0');
+        setTimeout(() => {
+          dialog.classList.add('hidden');
+        }, 300);
+        
+        acceptBtn.removeEventListener('click', handleAccept);
+        cancelBtn.removeEventListener('click', handleCancel);
+        dialog.removeEventListener('click', handleClickOutside);
+      };
+      
+      const handleClickOutside = (e: MouseEvent) => {
+        if (e.target === dialog) {
+          handleCancel();
+        }
+      };
+      
+      // Event listeners
+      acceptBtn.addEventListener('click', handleAccept);
+      cancelBtn.addEventListener('click', handleCancel);
+      dialog.addEventListener('click', handleClickOutside);
+    });
+  };
+</script>
+
+<style>
+  #confirm-dialog {
+    animation: fadeIn 0.3s ease-out;
+  }
+  
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+</style>

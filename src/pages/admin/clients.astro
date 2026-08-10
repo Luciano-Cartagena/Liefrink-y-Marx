@@ -1,0 +1,2837 @@
+---
+import SimpleAdminLayout from '../../layouts/SimpleAdminLayout.astro';
+import Pagination from '../../components/ui/Pagination.astro';
+---
+
+<SimpleAdminLayout title="Gestión de Clientes">
+  
+  <div class="space-y-6">
+    
+    <!-- Header -->
+    <div class="flex justify-between items-center">
+      <div>
+        <h1 class="text-2xl font-bold text-gray-900">Clientes</h1>
+        <p class="text-gray-600">Gestiona la información de tus clientes</p>
+      </div>
+      <div class="flex gap-3">
+        <button 
+          id="importClientsBtn"
+          class="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 transition-colors flex items-center gap-2"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10"></path>
+          </svg>
+          Importar Clientes
+        </button>
+        <button 
+          id="newClientBtn"
+          class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors"
+        >
+          + Nuevo Cliente
+        </button>
+      </div>
+    </div>
+
+    <!-- Success Message -->
+    <div id="successMessage" class="hidden bg-green-50 border border-green-200 rounded-md p-4">
+      <div class="flex">
+        <div class="flex-shrink-0">
+          <svg class="h-5 w-5 text-green-400" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+          </svg>
+        </div>
+        <div class="ml-3">
+          <p class="text-sm font-medium text-green-800" id="successText"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Content Area -->
+    <div class="bg-white rounded-lg shadow p-6">
+      
+      <!-- Filters Section -->
+      <div class="mb-6 border-b border-gray-200 pb-6">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-medium text-gray-900">Filtros</h3>
+          <button id="clearFilters" class="text-sm text-gray-500 hover:text-gray-700 font-medium">
+            Limpiar filtros
+          </button>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <!-- Search -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Buscar</label>
+            <div class="relative">
+              <input 
+                type="text" 
+                id="searchFilter" 
+                placeholder="Nombre, email, empresa..."
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 pl-10 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              >
+              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Tipo de Central -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Tipo de Central</label>
+            <select id="tipoCentralFilter" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+              <option value="">Todos los tipos</option>
+              <option value="H2020">H2020</option>
+              <option value="YEASTAR">YEASTAR</option>
+              <option value="PANASONIC">PANASONIC</option>
+            </select>
+          </div>
+          
+          <!-- Estado -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Estado</label>
+            <select id="statusFilter" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+              <option value="">Todos los estados</option>
+              <option value="active">Activo</option>
+              <option value="inactive">Inactivo</option>
+              <option value="suspended">Suspendido</option>
+            </select>
+          </div>
+          
+          <!-- Mantenimiento -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Mantenimiento</label>
+            <select id="mantenimientoFilter" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+              <option value="">Todos</option>
+              <option value="true">Con mantenimiento</option>
+              <option value="false">Sin mantenimiento</option>
+            </select>
+          </div>
+        </div>
+        
+        <!-- Results Summary -->
+        <div class="mt-4 flex items-center justify-between text-sm text-gray-600">
+          <span id="resultsCount">Mostrando todos los clientes</span>
+          <span id="totalCount">Total: 0 clientes</span>
+        </div>
+      </div>
+      
+      <!-- Loading -->
+      <div id="loading" class="text-center py-8">
+        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+        <p class="mt-2 text-gray-600">Cargando clientes...</p>
+      </div>
+
+      <!-- Error -->
+      <div id="error" class="hidden bg-red-50 border border-red-200 rounded p-4">
+        <div class="flex">
+          <div class="flex-shrink-0">
+            <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+            </svg>
+          </div>
+          <div class="ml-3">
+            <p class="text-red-700" id="errorText"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Clients List -->
+      <div id="clientsList" class="hidden">
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Cliente</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Contacto</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Central</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Dirección</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Estado</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="clientsTableBody" class="bg-white divide-y divide-gray-200">
+            </tbody>
+          </table>
+        </div>
+        
+        <!-- Paginación -->
+        <Pagination id="pagination" />
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden text-center py-12">
+        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+        </svg>
+        <h3 class="mt-2 text-sm font-medium text-gray-900">No hay clientes registrados</h3>
+        <p class="mt-1 text-sm text-gray-500">Comienza agregando tu primer cliente.</p>
+        <div class="mt-6">
+          <button 
+            id="emptyNewClientBtn"
+            class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors"
+          >
+            + Agregar Primer Cliente
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Modal -->
+  <div id="clientModal" class="fixed inset-0 z-50 hidden">
+    <div class="fixed inset-0 bg-black bg-opacity-50 transition-opacity"></div>
+    <div class="fixed inset-0 flex items-center justify-center p-4">
+      <div class="bg-white rounded-lg max-w-4xl w-full p-6 transform transition-all max-h-[90vh] overflow-y-auto">
+        
+        <h3 class="text-lg font-medium mb-4" id="modalTitle">Nuevo Cliente</h3>
+        
+        <form id="clientForm" class="space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Empresa *</label>
+              <input 
+                type="text" 
+                name="name" 
+                required 
+                placeholder="Ej: CORRATEL S.A."
+                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+              >
+              <div class="hidden text-red-600 text-sm mt-1" data-error="name"></div>
+            </div>
+            
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Email *</label>
+              <input 
+                type="email" 
+                name="email" 
+                required 
+                placeholder="Ej: contacto@empresa.com"
+                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+              >
+              <div class="hidden text-red-600 text-sm mt-1" data-error="email"></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Teléfono</label>
+              <input 
+                type="tel" 
+                name="phone" 
+                placeholder="Ej: 11-1234-5678"
+                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+              >
+              <div class="hidden text-red-600 text-sm mt-1" data-error="phone"></div>
+            </div>
+            
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Celular</label>
+              <input 
+                type="tel" 
+                name="mobile" 
+                placeholder="Ej: 11-9876-5432"
+                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+              >
+              <div class="hidden text-red-600 text-sm mt-1" data-error="mobile"></div>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Dirección Completa *</label>
+            <textarea 
+              name="address" 
+              required
+              rows="2"
+              placeholder="Ej: Av. Corrientes 1234, Piso 5, Oficina 502"
+              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+            ></textarea>
+            <div class="hidden text-red-600 text-sm mt-1" data-error="address"></div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Ciudad</label>
+              <input 
+                type="text" 
+                name="city" 
+                value="Buenos Aires"
+                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+              >
+            </div>
+            
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Provincia</label>
+              <input 
+                type="text" 
+                name="state" 
+                value="CABA"
+                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+              >
+            </div>
+            
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">CP</label>
+              <input 
+                type="text" 
+                name="zipCode" 
+                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+              >
+            </div>
+          </div>
+
+          <!-- Centrales Telefónicas -->
+          <div class="border-t pt-4 mt-4">
+            <div class="flex justify-between items-center mb-3">
+              <h4 class="text-md font-medium text-gray-900">Centrales Telefónicas</h4>
+              <button 
+                type="button"
+                id="addCentralBtn"
+                class="inline-flex items-center px-3 py-1.5 border border-blue-600 text-blue-600 rounded-md hover:bg-blue-50 transition-colors text-sm"
+              >
+                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                </svg>
+                Agregar Central
+              </button>
+            </div>
+            
+            <!-- Lista de Centrales -->
+            <div id="centralesList" class="space-y-3 mb-4">
+              <!-- Se llenará dinámicamente -->
+            </div>
+            
+            <div id="centralesEmpty" class="text-center py-6 bg-gray-50 rounded-lg border-2 border-dashed border-gray-300">
+              <svg class="mx-auto h-10 w-10 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+              </svg>
+              <p class="mt-2 text-sm text-gray-600">No hay centrales agregadas</p>
+              <p class="text-xs text-gray-500">Haz clic en "Agregar Central" para comenzar</p>
+            </div>
+            
+            <!-- Configuración de Mantenimiento -->
+            <div class="mt-4 pt-4 border-t">
+              <h4 class="text-md font-medium text-gray-900 mb-3">Configuración de Mantenimiento</h4>
+              
+              <div class="space-y-3">
+                <!-- Frecuencia de Mantenimiento -->
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-2">
+                    Frecuencia de Mantenimiento
+                  </label>
+                  
+                  <div class="space-y-2">
+                    <label class="flex items-center p-2 border rounded-md hover:bg-gray-50 cursor-pointer transition-colors">
+                      <input 
+                        type="radio" 
+                        name="frecuenciaMantenimiento" 
+                        value="" 
+                        checked
+                        class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+                      >
+                      <span class="ml-2 text-sm text-gray-700">Sin mantenimiento</span>
+                    </label>
+                    
+                    <label class="flex items-center p-2 border rounded-md hover:bg-gray-50 cursor-pointer transition-colors">
+                      <input 
+                        type="radio" 
+                        name="frecuenciaMantenimiento" 
+                        value="SEMANAL" 
+                        class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+                      >
+                      <span class="ml-2 text-sm text-gray-700">🔄 Semanal</span>
+                    </label>
+                    
+                    <label class="flex items-center p-2 border rounded-md hover:bg-gray-50 cursor-pointer transition-colors">
+                      <input 
+                        type="radio" 
+                        name="frecuenciaMantenimiento" 
+                        value="QUINCENAL" 
+                        class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+                      >
+                      <span class="ml-2 text-sm text-gray-700">📅 Quincenal (2 veces al mes)</span>
+                    </label>
+                    
+                    <label class="flex items-center p-2 border rounded-md hover:bg-gray-50 cursor-pointer transition-colors">
+                      <input 
+                        type="radio" 
+                        name="frecuenciaMantenimiento" 
+                        value="MENSUAL" 
+                        class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+                      >
+                      <span class="ml-2 text-sm text-gray-700">📆 Mensual</span>
+                    </label>
+                    
+                    <label class="flex items-center p-2 border rounded-md hover:bg-gray-50 cursor-pointer transition-colors">
+                      <input 
+                        type="radio" 
+                        name="frecuenciaMantenimiento" 
+                        value="BIMESTRAL" 
+                        class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+                      >
+                      <span class="ml-2 text-sm text-gray-700">📊 Bimestral (cada 2 meses)</span>
+                    </label>
+                    
+                    <label class="flex items-center p-2 border rounded-md hover:bg-gray-50 cursor-pointer transition-colors">
+                      <input 
+                        type="radio" 
+                        name="frecuenciaMantenimiento" 
+                        value="TRIMESTRAL" 
+                        class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+                      >
+                      <span class="ml-2 text-sm text-gray-700">📈 Trimestral (cada 3 meses)</span>
+                    </label>
+                    
+                    <label class="flex items-center p-2 border rounded-md hover:bg-gray-50 cursor-pointer transition-colors">
+                      <input 
+                        type="radio" 
+                        name="frecuenciaMantenimiento" 
+                        value="CUATRIMESTRAL" 
+                        class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+                      >
+                      <span class="ml-2 text-sm text-gray-700">📉 Cuatrimestral (cada 4 meses)</span>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Configuración específica por frecuencia -->
+                <div id="configFrecuencia" class="hidden">
+                  <div class="bg-blue-50 border border-blue-200 rounded-md p-3">
+                    <h5 class="text-sm font-medium text-blue-900 mb-2">Configuración de Frecuencia</h5>
+                    
+                    <!-- Para SEMANAL -->
+                    <div id="configSemanal" class="hidden">
+                      <label for="diaSemana" class="block text-sm font-medium text-gray-700 mb-1">
+                        Día de la semana
+                      </label>
+                      <select 
+                        id="diaSemana" 
+                        name="diaPreferidoMantenimiento" 
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                      >
+                        <option value="1">Lunes</option>
+                        <option value="2">Martes</option>
+                        <option value="3">Miércoles</option>
+                        <option value="4">Jueves</option>
+                        <option value="5">Viernes</option>
+                        <option value="6">Sábado</option>
+                        <option value="0">Domingo</option>
+                      </select>
+                      <p class="text-xs text-gray-600 mt-1">
+                        ℹ️ Se generará todos los <span id="diaSemanaTexto">lunes</span>
+                      </p>
+                    </div>
+
+                    <!-- Para QUINCENAL -->
+                    <div id="configQuincenal" class="hidden">
+                      <label for="diaQuincenal" class="block text-sm font-medium text-gray-700 mb-1">
+                        Día base del mes (1-15)
+                      </label>
+                      <select 
+                        id="diaQuincenal" 
+                        name="diaPreferidoMantenimiento" 
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                      >
+                        <option value="1">Día 1</option>
+                        <option value="2">Día 2</option>
+                        <option value="3">Día 3</option>
+                        <option value="4">Día 4</option>
+                        <option value="5">Día 5</option>
+                        <option value="6">Día 6</option>
+                        <option value="7">Día 7</option>
+                        <option value="8">Día 8</option>
+                        <option value="9">Día 9</option>
+                        <option value="10">Día 10</option>
+                        <option value="11">Día 11</option>
+                        <option value="12">Día 12</option>
+                        <option value="13">Día 13</option>
+                        <option value="14">Día 14</option>
+                        <option value="15">Día 15</option>
+                      </select>
+                      <p class="text-xs text-gray-600 mt-1">
+                        ℹ️ Se generará el día <span id="diaQuincenalTexto">1</span> y el día <span id="diaQuincenalTexto2">16</span> de cada mes
+                      </p>
+                    </div>
+
+                    <!-- Para MENSUAL, BIMESTRAL, TRIMESTRAL, CUATRIMESTRAL -->
+                    <div id="configMensual" class="hidden">
+                      <label for="diaMensual" class="block text-sm font-medium text-gray-700 mb-1">
+                        Día del mes
+                      </label>
+                      <select 
+                        id="diaMensual" 
+                        name="diaPreferidoMantenimiento" 
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                      >
+                        <option value="1">Día 1</option>
+                        <option value="2">Día 2</option>
+                        <option value="3">Día 3</option>
+                        <option value="4">Día 4</option>
+                        <option value="5">Día 5</option>
+                        <option value="6">Día 6</option>
+                        <option value="7">Día 7</option>
+                        <option value="8">Día 8</option>
+                        <option value="9">Día 9</option>
+                        <option value="10">Día 10</option>
+                        <option value="11">Día 11</option>
+                        <option value="12">Día 12</option>
+                        <option value="13">Día 13</option>
+                        <option value="14">Día 14</option>
+                        <option value="15">Día 15</option>
+                        <option value="16">Día 16</option>
+                        <option value="17">Día 17</option>
+                        <option value="18">Día 18</option>
+                        <option value="19">Día 19</option>
+                        <option value="20">Día 20</option>
+                        <option value="21">Día 21</option>
+                        <option value="22">Día 22</option>
+                        <option value="23">Día 23</option>
+                        <option value="24">Día 24</option>
+                        <option value="25">Día 25</option>
+                        <option value="26">Día 26</option>
+                        <option value="27">Día 27</option>
+                        <option value="28">Día 28</option>
+                        <option value="29">Día 29</option>
+                        <option value="30">Día 30</option>
+                        <option value="31">Día 31</option>
+                      </select>
+                      <p class="text-xs text-gray-600 mt-1" id="mensualInfo">
+                        ℹ️ Se generará el día 1 de cada mes
+                      </p>
+                    </div>
+
+                    <!-- Para BIMESTRAL, TRIMESTRAL, CUATRIMESTRAL -->
+                    <div id="configMesInicio" class="hidden mt-3">
+                      <label for="mesInicio" class="block text-sm font-medium text-gray-700 mb-1">
+                        Mes de inicio
+                      </label>
+                      <select 
+                        id="mesInicio" 
+                        name="mesInicioMantenimiento" 
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                      >
+                        <option value="1">Enero</option>
+                        <option value="2">Febrero</option>
+                        <option value="3">Marzo</option>
+                        <option value="4">Abril</option>
+                        <option value="5">Mayo</option>
+                        <option value="6">Junio</option>
+                        <option value="7">Julio</option>
+                        <option value="8">Agosto</option>
+                        <option value="9">Septiembre</option>
+                        <option value="10">Octubre</option>
+                        <option value="11">Noviembre</option>
+                        <option value="12">Diciembre</option>
+                      </select>
+                      <p class="text-xs text-gray-600 mt-1" id="mesInicioInfo">
+                        ℹ️ Información sobre los meses de generación
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Ayuda -->
+                <div class="bg-gray-50 border border-gray-200 rounded-md p-3">
+                  <h5 class="text-sm font-medium text-gray-900 mb-1">ℹ️ ¿Cómo funciona?</h5>
+                  <ul class="text-xs text-gray-600 space-y-1">
+                    <li>• <strong>Semanal:</strong> Se genera todos los [día elegido] de cada semana</li>
+                    <li>• <strong>Quincenal:</strong> Se genera 2 veces al mes (día X y día X+15)</li>
+                    <li>• <strong>Mensual:</strong> Se genera el día [X] de cada mes</li>
+                    <li>• <strong>Bimestral:</strong> Se genera cada 2 meses en el día configurado</li>
+                    <li>• <strong>Trimestral:</strong> Se genera cada 3 meses en el día configurado</li>
+                    <li>• <strong>Cuatrimestral:</strong> Se genera cada 4 meses en el día configurado</li>
+                  </ul>
+                  <p class="text-xs text-gray-500 mt-2">
+                    Los mantenimientos se generan automáticamente a las 6:00 AM todos los días.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Contacto de Referencia -->
+          <div class="border-t pt-4 mt-4">
+            <h4 class="text-md font-medium text-gray-900 mb-3">Contacto de Referencia</h4>
+            <p class="text-sm text-gray-600 mb-3">Persona que siempre está al tanto de los reclamos o problemas del cliente</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Nombre del Contacto</label>
+                <input 
+                  type="text" 
+                  name="contactPerson" 
+                  placeholder="Ej: María González"
+                  class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                >
+              </div>
+              
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Teléfono</label>
+                <input 
+                  type="tel" 
+                  name="contactoTelefono" 
+                  placeholder="Ej: 11-5555-1234"
+                  class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                >
+              </div>
+              
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Celular</label>
+                <input 
+                  type="tel" 
+                  name="contactoCelular" 
+                  placeholder="Ej: 11-6666-5678"
+                  class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                >
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Notas</label>
+            <textarea 
+              name="notes" 
+              rows="2"
+              placeholder="Información adicional sobre el cliente..."
+              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+            ></textarea>
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Estado</label>
+            <select 
+              name="status" 
+              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+            >
+              <option value="active">Activo</option>
+              <option value="inactive">Inactivo</option>
+              <option value="suspended">Suspendido</option>
+            </select>
+            <div class="hidden text-red-600 text-sm mt-1" data-error="status"></div>
+          </div>
+        </form>
+
+        <div id="formError" class="hidden mt-4 p-3 bg-red-50 border border-red-200 rounded">
+          <p class="text-red-700 text-sm" id="formErrorText"></p>
+        </div>
+
+        <div class="flex gap-3 mt-6">
+          <button 
+            type="button"
+            id="saveClientBtn"
+            class="flex-1 bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <span id="saveButtonText">Guardar</span>
+          </button>
+          <button 
+            type="button"
+            id="cancelBtn"
+            class="flex-1 bg-gray-300 text-gray-700 py-2 rounded-md hover:bg-gray-400 transition-colors"
+          >
+            Cancelar
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Central -->
+  <div id="centralModal" class="fixed inset-0 z-50 hidden">
+    <div class="fixed inset-0 bg-black bg-opacity-50 transition-opacity"></div>
+    <div class="fixed inset-0 flex items-center justify-center p-4">
+      <div class="bg-white rounded-lg max-w-2xl w-full p-6 transform transition-all max-h-[90vh] overflow-y-auto">
+        
+        <h3 class="text-lg font-medium mb-4" id="centralModalTitle">Agregar Central</h3>
+        
+        <form id="centralForm" class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Tipo de Central *</label>
+            <select 
+              name="tipoCentralId" 
+              id="centralTipoCentralId"
+              required 
+              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+            >
+              <option value="">Seleccionar tipo...</option>
+              <!-- Se llenará dinámicamente -->
+            </select>
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Submodelo</label>
+            <select 
+              name="submodelo" 
+              id="centralSubmodelo"
+              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+            >
+              <option value="">Seleccionar submodelo...</option>
+              <!-- Se llenará dinámicamente según el tipo -->
+            </select>
+            <p class="text-xs text-gray-500 mt-1">Selecciona primero el tipo de central</p>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Número de Serie</label>
+            <input 
+              type="text" 
+              name="numeroSerie" 
+              placeholder="Ej: SN123456789"
+              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+            >
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Ubicación</label>
+            <input 
+              type="text" 
+              name="ubicacion" 
+              placeholder="Ej: Oficina Principal, Sucursal Norte"
+              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+            >
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Observaciones</label>
+            <textarea 
+              name="observaciones" 
+              rows="2"
+              placeholder="Notas adicionales sobre esta central..."
+              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+            ></textarea>
+          </div>
+        </form>
+
+        <div id="centralFormError" class="hidden mt-4 p-3 bg-red-50 border border-red-200 rounded">
+          <p class="text-red-700 text-sm" id="centralFormErrorText"></p>
+        </div>
+
+        <div class="flex gap-3 mt-6">
+          <button 
+            type="button"
+            id="saveCentralBtn"
+            class="flex-1 bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700 transition-colors"
+          >
+            <span id="saveCentralText">Agregar</span>
+          </button>
+          <button 
+            type="button"
+            id="cancelCentralBtn"
+            class="flex-1 bg-gray-300 text-gray-700 py-2 rounded-md hover:bg-gray-400 transition-colors"
+          >
+            Cancelar
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Import Modal -->
+  <div id="importModal" class="fixed inset-0 z-50 hidden">
+    <div class="fixed inset-0 bg-black bg-opacity-50 transition-opacity"></div>
+    <div class="fixed inset-0 flex items-center justify-center p-4">
+      <div class="bg-white rounded-lg max-w-4xl w-full p-6 transform transition-all max-h-[90vh] overflow-y-auto">
+        
+        <h3 class="text-lg font-medium mb-4">Importar Clientes desde TANGO</h3>
+        
+        <!-- Step 1: File Upload -->
+        <div id="uploadStep" class="space-y-4">
+          <div class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-gray-400 transition-colors">
+            <input type="file" id="fileInput" accept=".csv,.xlsx,.xls" class="hidden">
+            <div id="dropZone" class="cursor-pointer">
+              <svg class="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
+                <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <div class="mt-4">
+                <p class="text-lg font-medium text-gray-900">Arrastra tu archivo aquí</p>
+                <p class="text-sm text-gray-500 mt-1">o <span class="text-blue-600 hover:text-blue-500">haz clic para seleccionar</span></p>
+                <p class="text-xs text-gray-400 mt-2">Formatos soportados: CSV, Excel (.xlsx, .xls)</p>
+              </div>
+            </div>
+          </div>
+          
+          <div id="fileInfo" class="hidden bg-blue-50 border border-blue-200 rounded p-4">
+            <div class="flex items-center">
+              <svg class="h-5 w-5 text-blue-400" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" clip-rule="evenodd" />
+              </svg>
+              <div class="ml-3">
+                <p class="text-sm font-medium text-blue-800" id="fileName"></p>
+                <p class="text-sm text-blue-600" id="fileSize"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Preview and Mapping -->
+        <div id="previewStep" class="hidden space-y-4">
+          <div class="bg-gray-50 border border-gray-200 rounded p-4">
+            <h4 class="font-medium text-gray-900 mb-2">Vista Previa del Archivo</h4>
+            <div class="text-sm text-gray-600 mb-4">
+              <span id="previewInfo"></span>
+            </div>
+            
+            <!-- Column Mapping -->
+            <div class="space-y-3">
+              <h5 class="font-medium text-gray-900">Mapeo de Columnas</h5>
+              <p class="text-sm text-gray-600">Revisa y ajusta cómo se mapearán las columnas de tu archivo:</p>
+              <div id="columnMapping" class="space-y-2"></div>
+            </div>
+            
+            <!-- Sample Data -->
+            <div class="mt-6">
+              <h5 class="font-medium text-gray-900 mb-2">Datos de Muestra</h5>
+              <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200 text-sm">
+                  <thead class="bg-gray-50">
+                    <tr id="previewHeaders"></tr>
+                  </thead>
+                  <tbody id="previewData" class="bg-white divide-y divide-gray-200"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Import Results -->
+        <div id="resultsStep" class="hidden space-y-4">
+          <div class="bg-green-50 border border-green-200 rounded p-4">
+            <h4 class="font-medium text-green-900 mb-2">Importación Completada</h4>
+            <div id="importSummary" class="text-sm text-green-800"></div>
+          </div>
+          
+          <div id="importDetails" class="space-y-4"></div>
+        </div>
+
+        <!-- Loading -->
+        <div id="importLoading" class="hidden text-center py-8">
+          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+          <p class="mt-2 text-gray-600" id="loadingText">Procesando archivo...</p>
+        </div>
+
+        <!-- Error -->
+        <div id="importError" class="hidden bg-red-50 border border-red-200 rounded p-4">
+          <div class="flex">
+            <div class="flex-shrink-0">
+              <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+              </svg>
+            </div>
+            <div class="ml-3">
+              <p class="text-red-700" id="importErrorText"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Buttons -->
+        <div class="flex gap-3 mt-6">
+          <button 
+            id="previewBtn"
+            class="hidden bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors disabled:opacity-50"
+          >
+            Vista Previa
+          </button>
+          <button 
+            id="importBtn"
+            class="hidden bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 transition-colors disabled:opacity-50"
+          >
+            Importar Clientes
+          </button>
+          <button 
+            id="closeImportBtn"
+            class="bg-gray-300 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-400 transition-colors"
+          >
+            Cerrar
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</SimpleAdminLayout>
+
+<script>
+  import { API_BASE_URL } from '../../config/api';
+  import { validateClientForm, validateField } from '../../lib/validation';
+  
+  // Variables globales
+  const API_BASE = API_BASE_URL;
+  let authToken = localStorage.getItem('auth_token') || '';
+  let clients = [];
+  let filteredClients = [];
+  let editingClientId = null;
+  
+  // Centrales management
+  let tiposCentral = [];
+  let clientCentrales = [];
+  let editingCentralIndex = null;
+  
+  // Flag para prevenir múltiples guardados simultáneos
+  let isSaving = false;
+  
+  // Paginación
+  let currentPage = 1;
+  let itemsPerPage = parseInt(localStorage.getItem('clients_itemsPerPage') || '20');
+  let totalPages = 1;
+
+  // Elementos DOM
+  const loading = document.getElementById('loading');
+  const error = document.getElementById('error');
+  const errorText = document.getElementById('errorText');
+  const successMessage = document.getElementById('successMessage');
+  const successText = document.getElementById('successText');
+  const clientsList = document.getElementById('clientsList');
+  const clientsTableBody = document.getElementById('clientsTableBody');
+  const emptyState = document.getElementById('emptyState');
+  const clientModal = document.getElementById('clientModal');
+  const modalTitle = document.getElementById('modalTitle');
+  const clientForm = document.getElementById('clientForm');
+  const formError = document.getElementById('formError');
+  const formErrorText = document.getElementById('formErrorText');
+  const saveButtonText = document.getElementById('saveButtonText');
+  const newClientBtn = document.getElementById('newClientBtn');
+  const emptyNewClientBtn = document.getElementById('emptyNewClientBtn');
+  const saveClientBtn = document.getElementById('saveClientBtn');
+  const cancelBtn = document.getElementById('cancelBtn');
+
+  // Funciones de API
+  async function apiCall(endpoint, options = {}) {
+    const url = `${API_BASE}${endpoint}`;
+    const config = {
+      headers: {
+        'Content-Type': 'application/json',
+        ...(authToken && { 'Authorization': `Bearer ${authToken}` })
+      },
+      ...options
+    };
+
+    try {
+      const response = await fetch(url, config);
+      
+      // Intentar parsear como JSON
+      let data;
+      const contentType = response.headers.get('content-type');
+      if (contentType && contentType.includes('application/json')) {
+        data = await response.json();
+      } else {
+        // Si no es JSON, obtener el texto
+        const text = await response.text();
+        console.error('Respuesta no-JSON del servidor:', text);
+        throw new Error('El servidor devolvió una respuesta inválida');
+      }
+      
+      if (!response.ok) {
+        throw new Error(data.message || 'Error en la API');
+      }
+      
+      return data;
+    } catch (error) {
+      console.error('Error en apiCall:', error);
+      throw error;
+    }
+  }
+
+  // Autenticación
+  async function ensureAuth() {
+    if (!authToken) {
+      await autoLogin();
+    }
+    
+    try {
+      await apiCall('/auth/verify', { 
+        method: 'POST',
+        body: JSON.stringify({}) 
+      });
+      return true;
+    } catch (err) {
+      await autoLogin();
+      return true;
+    }
+  }
+
+  async function autoLogin() {
+    try {
+      const response = await fetch(`${API_BASE}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: 'admin@liefrinkmarx.com',
+          password: 'admin123'
+        })
+      });
+      
+      const data = await response.json();
+      
+      if (data.success && data.token) {
+        authToken = data.token;
+        localStorage.setItem('auth_token', authToken);
+        
+        // Guardar información del usuario para RBAC
+        if (data.user) {
+          localStorage.setItem('auth_user', JSON.stringify(data.user));
+          console.log('Auto-login: User data saved:', data.user);
+        }
+      }
+    } catch (err) {
+      console.error('Auto-login failed:', err);
+    }
+  }
+
+  // UI Functions
+  function showLoading() {
+    loading.classList.remove('hidden');
+    error.classList.add('hidden');
+    clientsList.classList.add('hidden');
+    emptyState.classList.add('hidden');
+    successMessage.classList.add('hidden');
+  }
+
+  function showError(message) {
+    loading.classList.add('hidden');
+    error.classList.remove('hidden');
+    clientsList.classList.add('hidden');
+    emptyState.classList.add('hidden');
+    successMessage.classList.add('hidden');
+    errorText.textContent = message;
+  }
+
+  function showClients() {
+    loading.classList.add('hidden');
+    error.classList.add('hidden');
+    clientsList.classList.remove('hidden');
+    emptyState.classList.add('hidden');
+  }
+
+  function showEmpty() {
+    loading.classList.add('hidden');
+    error.classList.add('hidden');
+    clientsList.classList.add('hidden');
+    emptyState.classList.remove('hidden');
+  }
+
+  function showSuccess(message) {
+    successText.textContent = message;
+    successMessage.classList.remove('hidden');
+    
+    // Auto-hide after 5 seconds
+    setTimeout(() => {
+      successMessage.classList.add('hidden');
+    }, 5000);
+  }
+
+  async function openModal(client = null) {
+    editingClientId = client?.id || null;
+    
+    console.log('=== ABRIENDO MODAL ===');
+    console.log('Cliente:', client?.id || 'nuevo');
+    console.log('Centrales antes de limpiar:', clientCentrales.length);
+    
+    // Limpiar centrales primero para evitar datos antiguos
+    clientCentrales = [];
+    console.log('Centrales después de limpiar:', clientCentrales.length);
+    
+    // Cargar tipos de centrales
+    await loadTiposCentralForModal();
+    
+    if (client) {
+      modalTitle.textContent = 'Editar Cliente';
+      saveButtonText.textContent = 'Actualizar';
+      
+      // Prellenar formulario con todos los campos
+      clientForm.name.value = client.name || '';
+      clientForm.email.value = client.email || '';
+      clientForm.phone.value = client.phone || '';
+      clientForm.mobile.value = client.mobile || '';
+      clientForm.address.value = client.address || '';
+      clientForm.city.value = client.city || '';
+      clientForm.state.value = client.state || '';
+      clientForm.zipCode.value = client.zipCode || '';
+      clientForm.contactPerson.value = client.contactPerson || '';
+      clientForm.contactoTelefono.value = client.contactoTelefono || '';
+      clientForm.contactoCelular.value = client.contactoCelular || '';
+      clientForm.notes.value = client.notes || '';
+      clientForm.status.value = client.status || 'active';
+      
+      // Cargar configuración de mantenimiento
+      // MIGRACIÓN: Si tiene mantenimiento viejo (tieneMantenimiento=true) pero no tiene frecuencia, convertir a MENSUAL
+      let frecuencia = client.frecuenciaMantenimiento || '';
+      
+      console.log('📋 Datos de mantenimiento del cliente:', {
+        tieneMantenimiento: client.tieneMantenimiento,
+        frecuenciaMantenimiento: client.frecuenciaMantenimiento,
+        diaPreferidoMantenimiento: client.diaPreferidoMantenimiento,
+        mesInicioMantenimiento: client.mesInicioMantenimiento
+      });
+      
+      if (!frecuencia && client.tieneMantenimiento) {
+        console.log('⚠️ Cliente con sistema viejo detectado, migrando a MENSUAL');
+        frecuencia = 'MENSUAL';
+      }
+      
+      console.log('✅ Frecuencia a cargar:', frecuencia);
+      
+      const radioFrecuencia = document.querySelector(`input[name="frecuenciaMantenimiento"][value="${frecuencia}"]`);
+      if (radioFrecuencia) {
+        radioFrecuencia.checked = true;
+        console.log('✅ Radio button seleccionado:', frecuencia);
+      } else {
+        // Sin mantenimiento por defecto
+        const radioSin = document.querySelector('input[name="frecuenciaMantenimiento"][value=""]');
+        if (radioSin) {
+          radioSin.checked = true;
+          console.log('✅ Radio button seleccionado: Sin mantenimiento');
+        }
+      }
+      
+      // Cargar día preferido y mes inicio (con valores por defecto si no existen)
+      const diaPreferido = client.diaPreferidoMantenimiento || 1;
+      const mesInicio = client.mesInicioMantenimiento || 1;
+      
+      console.log('📅 Configuración de días:', { diaPreferido, mesInicio });
+      
+      if (diaSemanaSelect) diaSemanaSelect.value = diaPreferido;
+      if (diaQuincenalSelect) diaQuincenalSelect.value = diaPreferido;
+      if (diaMensualSelect) diaMensualSelect.value = diaPreferido;
+      if (mesInicioSelect) mesInicioSelect.value = mesInicio;
+      
+      // Actualizar UI de configuración
+      actualizarConfiguracionMantenimiento();
+      
+      // Cargar centrales del cliente (ESPERAR a que termine)
+      if (client.id) {
+        console.log('Cargando centrales del cliente:', client.id);
+        await loadClientCentrales(client.id);
+        console.log('Centrales cargadas:', clientCentrales.length);
+      } else {
+        renderCentralesList();
+      }
+    } else {
+      modalTitle.textContent = 'Nuevo Cliente';
+      saveButtonText.textContent = 'Guardar';
+      clientForm.reset();
+      // Set default values for new clients
+      clientForm.city.value = 'Buenos Aires';
+      clientForm.state.value = 'CABA';
+      clientForm.status.value = 'active';
+      
+      // Sin mantenimiento por defecto
+      const radioSin = document.querySelector('input[name="frecuenciaMantenimiento"][value=""]');
+      if (radioSin) radioSin.checked = true;
+      actualizarConfiguracionMantenimiento();
+      
+      // Renderizar lista vacía
+      renderCentralesList();
+    }
+    
+    clearFieldErrors();
+    formError.classList.add('hidden');
+    clientModal.classList.remove('hidden');
+    
+    console.log('=== MODAL ABIERTO ===');
+    console.log('Centrales finales:', clientCentrales.length);
+  }
+
+  function closeModal() {
+    clientModal.classList.add('hidden');
+    editingClientId = null;
+    // NO limpiar centrales aquí - se limpian al abrir el modal
+  }
+
+  function showFormError(message) {
+    formErrorText.textContent = message;
+    formError.classList.remove('hidden');
+  }
+
+  function clearFieldErrors() {
+    const errorElements = document.querySelectorAll('[data-error]');
+    errorElements.forEach(el => {
+      el.classList.add('hidden');
+      el.textContent = '';
+    });
+    
+    // Remove error styling from inputs, selects and textareas
+    const inputs = clientForm.querySelectorAll('input, select, textarea');
+    inputs.forEach(input => {
+      input.classList.remove('border-red-500', 'focus:border-red-500', 'focus:ring-red-500');
+      input.classList.add('border-gray-300', 'focus:border-blue-500', 'focus:ring-blue-500');
+    });
+  }
+
+  function showFieldError(fieldName, message) {
+    const errorElement = document.querySelector(`[data-error="${fieldName}"]`);
+    const inputElement = clientForm[fieldName];
+    
+    if (errorElement) {
+      errorElement.textContent = message;
+      errorElement.classList.remove('hidden');
+    }
+    
+    if (inputElement) {
+      inputElement.classList.remove('border-gray-300', 'focus:border-blue-500', 'focus:ring-blue-500');
+      inputElement.classList.add('border-red-500', 'focus:border-red-500', 'focus:ring-red-500');
+    }
+  }
+  
+  function clearFieldError(fieldName) {
+    const errorElement = document.querySelector(`[data-error="${fieldName}"]`);
+    const inputElement = clientForm?.[fieldName];
+    
+    if (errorElement) {
+      errorElement.textContent = '';
+      errorElement.classList.add('hidden');
+    }
+    
+    if (inputElement) {
+      inputElement.classList.remove('border-red-500', 'focus:border-red-500', 'focus:ring-red-500');
+      inputElement.classList.add('border-gray-300', 'focus:border-blue-500', 'focus:ring-blue-500');
+    }
+  }
+
+  // Cargar clientes
+  async function loadClients() {
+    try {
+      showLoading();
+      await ensureAuth();
+      
+      const response = await apiCall('/clients');
+      
+      if (response.success) {
+        clients = response.data;
+        renderClients();
+      } else {
+        showError('Error al cargar clientes');
+      }
+    } catch (err) {
+      showError('Error de conexión: ' + err.message);
+    }
+  }
+
+  // Paginación
+  function paginateClients(clientsArray) {
+    totalPages = Math.ceil(clientsArray.length / itemsPerPage);
+    
+    // Asegurar que currentPage esté en rango válido
+    if (currentPage > totalPages) currentPage = totalPages;
+    if (currentPage < 1) currentPage = 1;
+    
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    const endIndex = startIndex + itemsPerPage;
+    
+    return clientsArray.slice(startIndex, endIndex);
+  }
+  
+  function updatePaginationUI() {
+    const clientsToShow = filteredClients.length > 0 || hasActiveFilters() ? filteredClients : clients;
+    const totalItems = clientsToShow.length;
+    
+    // Actualizar contador de resultados
+    const startItem = totalItems === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1;
+    const endItem = Math.min(currentPage * itemsPerPage, totalItems);
+    
+    document.getElementById('pagination-start').textContent = startItem;
+    document.getElementById('pagination-end').textContent = endItem;
+    document.getElementById('pagination-total').textContent = totalItems;
+    
+    // Actualizar selector de items por página
+    const itemsPerPageSelect = document.getElementById('pagination-items-per-page');
+    if (itemsPerPageSelect) {
+      itemsPerPageSelect.value = itemsPerPage.toString();
+    }
+    
+    // Actualizar botones prev/next
+    const prevBtn = document.getElementById('pagination-prev');
+    const nextBtn = document.getElementById('pagination-next');
+    const prevBtnMobile = document.getElementById('pagination-prev-mobile');
+    const nextBtnMobile = document.getElementById('pagination-next-mobile');
+    
+    if (prevBtn) prevBtn.disabled = currentPage === 1;
+    if (nextBtn) nextBtn.disabled = currentPage === totalPages || totalPages === 0;
+    if (prevBtnMobile) prevBtnMobile.disabled = currentPage === 1;
+    if (nextBtnMobile) nextBtnMobile.disabled = currentPage === totalPages || totalPages === 0;
+    
+    // Generar números de página
+    const pagesContainer = document.getElementById('pagination-pages');
+    if (pagesContainer) {
+      pagesContainer.innerHTML = generatePageNumbers();
+    }
+  }
+  
+  function generatePageNumbers() {
+    if (totalPages <= 1) return '';
+    
+    const pages = [];
+    const maxVisible = 7; // Máximo de números de página visibles
+    
+    if (totalPages <= maxVisible) {
+      // Mostrar todas las páginas
+      for (let i = 1; i <= totalPages; i++) {
+        pages.push(createPageButton(i));
+      }
+    } else {
+      // Mostrar con elipsis
+      pages.push(createPageButton(1));
+      
+      if (currentPage > 3) {
+        pages.push('<span class="relative inline-flex items-center px-4 py-2 text-sm font-semibold text-gray-700 ring-1 ring-inset ring-gray-300">...</span>');
+      }
+      
+      const start = Math.max(2, currentPage - 1);
+      const end = Math.min(totalPages - 1, currentPage + 1);
+      
+      for (let i = start; i <= end; i++) {
+        pages.push(createPageButton(i));
+      }
+      
+      if (currentPage < totalPages - 2) {
+        pages.push('<span class="relative inline-flex items-center px-4 py-2 text-sm font-semibold text-gray-700 ring-1 ring-inset ring-gray-300">...</span>');
+      }
+      
+      pages.push(createPageButton(totalPages));
+    }
+    
+    return pages.join('');
+  }
+  
+  function createPageButton(pageNum) {
+    const isActive = pageNum === currentPage;
+    const classes = isActive
+      ? 'relative z-10 inline-flex items-center bg-blue-600 px-4 py-2 text-sm font-semibold text-white focus:z-20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600'
+      : 'relative inline-flex items-center px-4 py-2 text-sm font-semibold text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:z-20 focus:outline-offset-0 cursor-pointer';
+    
+    return `<button onclick="goToPage(${pageNum})" class="${classes}">${pageNum}</button>`;
+  }
+  
+  function goToPage(page) {
+    currentPage = page;
+    renderClients();
+  }
+  
+  function nextPage() {
+    if (currentPage < totalPages) {
+      currentPage++;
+      renderClients();
+    }
+  }
+  
+  function prevPage() {
+    if (currentPage > 1) {
+      currentPage--;
+      renderClients();
+    }
+  }
+  
+  function changeItemsPerPage(newItemsPerPage) {
+    itemsPerPage = parseInt(newItemsPerPage);
+    localStorage.setItem('clients_itemsPerPage', itemsPerPage.toString());
+    currentPage = 1; // Resetear a página 1
+    renderClients();
+  }
+
+  // Renderizar clientes
+  function renderClients() {
+    const clientsToRender = filteredClients.length > 0 || hasActiveFilters() ? filteredClients : clients;
+    
+    if (clientsToRender.length === 0 && clients.length === 0) {
+      showEmpty();
+      return;
+    }
+    
+    if (clientsToRender.length === 0 && clients.length > 0) {
+      showNoResults();
+      return;
+    }
+
+    showClients();
+    updateResultsCount();
+    
+    // Aplicar paginación
+    const paginatedClients = paginateClients(clientsToRender);
+    updatePaginationUI();
+    
+    // Renderizar sin RBAC (todos los usuarios pueden editar/eliminar)
+    clientsTableBody.innerHTML = paginatedClients.map(client => `
+      <tr class="hover:bg-gray-50">
+        <td class="px-6 py-4 whitespace-nowrap">
+          <div class="text-sm font-medium text-gray-900">${escapeHtml(client.name)}</div>
+        </td>
+        <td class="px-6 py-4 whitespace-nowrap">
+          <div class="text-sm text-gray-900">${escapeHtml(client.email)}</div>
+          <div class="text-sm text-gray-500">
+            ${client.phone ? `Tel: ${escapeHtml(client.phone)}` : ''}
+            ${client.phone && client.mobile ? ' | ' : ''}
+            ${client.mobile ? `Cel: ${escapeHtml(client.mobile)}` : ''}
+          </div>
+        </td>
+        <td class="px-6 py-4 whitespace-nowrap">
+          ${client.centrales && client.centrales.length > 0 ? `
+            <div class="text-sm font-medium text-gray-900">${client.centrales.length} central${client.centrales.length > 1 ? 'es' : ''}</div>
+            <div class="text-sm text-gray-500">${client.centrales.map(c => c.tipoCentral?.nombre || 'N/A').join(', ')}</div>
+            ${client.frecuenciaMantenimiento ? `<div class="text-xs text-green-600 font-medium">✓ Mantenimiento ${client.frecuenciaMantenimiento.toLowerCase()}</div>` : ''}
+          ` : client.tipoCentral ? `
+            <div class="text-sm font-medium text-gray-900">${escapeHtml(client.tipoCentral)}</div>
+            ${client.submodelo ? `<div class="text-sm text-gray-500">${escapeHtml(client.submodelo)}</div>` : ''}
+            ${client.frecuenciaMantenimiento ? `<div class="text-xs text-green-600 font-medium">✓ Mantenimiento ${client.frecuenciaMantenimiento.toLowerCase()}</div>` : ''}
+          ` : `
+            <span class="text-sm text-gray-400">Sin centrales</span>
+            ${client.frecuenciaMantenimiento ? `<div class="text-xs text-green-600 font-medium">✓ Mantenimiento ${client.frecuenciaMantenimiento.toLowerCase()}</div>` : ''}
+          `}
+        </td>
+        <td class="px-6 py-4">
+          <div class="text-sm text-gray-900 max-w-xs truncate" title="${client.address || 'No especificada'}">
+            ${client.address ? escapeHtml(client.address) : 'No especificada'}
+          </div>
+          ${client.city ? `<div class="text-sm text-gray-500">${escapeHtml(client.city)}, ${escapeHtml(client.state || '')}</div>` : ''}
+        </td>
+        <td class="px-6 py-4 whitespace-nowrap">
+          <span class="px-2 py-1 text-xs rounded-full ${getStatusClass(client.status)}">
+            ${getStatusText(client.status)}
+          </span>
+        </td>
+        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
+          <button 
+            onclick="editClient('${client.id}')"
+            class="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-md text-blue-700 bg-blue-100 hover:bg-blue-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-150"
+          >
+            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+            </svg>
+            Editar
+          </button>
+          <button 
+            data-action="delete"
+            onclick="deleteClient('${client.id}')"
+            class="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-md text-red-700 bg-red-100 hover:bg-red-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors duration-150"
+          >
+            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+            </svg>
+            Eliminar
+          </button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  // Funciones de filtrado
+  function applyFilters() {
+    const searchTerm = document.getElementById('searchFilter').value.toLowerCase().trim();
+    const tipoCentral = document.getElementById('tipoCentralFilter').value;
+    const status = document.getElementById('statusFilter').value;
+    const mantenimiento = document.getElementById('mantenimientoFilter').value;
+    
+    filteredClients = clients.filter(client => {
+      // Search filter
+      if (searchTerm) {
+        const searchableText = [
+          client.name,
+          client.email,
+          client.phone,
+          client.mobile,
+          client.address,
+          client.city
+        ].filter(Boolean).join(' ').toLowerCase();
+        
+        if (!searchableText.includes(searchTerm)) {
+          return false;
+        }
+      }
+      
+      // Tipo Central filter
+      if (tipoCentral && client.tipoCentral !== tipoCentral) {
+        return false;
+      }
+      
+      // Status filter
+      if (status && client.status !== status) {
+        return false;
+      }
+      
+      // Mantenimiento filter
+      if (mantenimiento) {
+        const hasMantenimiento = !!client.frecuenciaMantenimiento;
+        if (mantenimiento === 'true' && !hasMantenimiento) {
+          return false;
+        }
+        if (mantenimiento === 'false' && hasMantenimiento) {
+          return false;
+        }
+      }
+      
+      return true;
+    });
+    
+    // Resetear a página 1 cuando se aplican filtros
+    currentPage = 1;
+    renderClients();
+  }
+  
+  function hasActiveFilters() {
+    const searchTerm = document.getElementById('searchFilter')?.value.trim();
+    const tipoCentral = document.getElementById('tipoCentralFilter')?.value;
+    const status = document.getElementById('statusFilter')?.value;
+    const mantenimiento = document.getElementById('mantenimientoFilter')?.value;
+    
+    return searchTerm || tipoCentral || status || mantenimiento;
+  }
+  
+  function clearFilters() {
+    document.getElementById('searchFilter').value = '';
+    document.getElementById('tipoCentralFilter').value = '';
+    document.getElementById('statusFilter').value = '';
+    document.getElementById('mantenimientoFilter').value = '';
+    
+    filteredClients = [];
+    currentPage = 1; // Resetear a página 1
+    renderClients();
+  }
+  
+  function updateResultsCount() {
+    const clientsToShow = filteredClients.length > 0 || hasActiveFilters() ? filteredClients : clients;
+    const resultsCount = document.getElementById('resultsCount');
+    const totalCount = document.getElementById('totalCount');
+    
+    if (hasActiveFilters()) {
+      resultsCount.textContent = `Mostrando ${clientsToShow.length} de ${clients.length} clientes`;
+    } else {
+      resultsCount.textContent = 'Mostrando todos los clientes';
+    }
+    
+    totalCount.textContent = `Total: ${clients.length} clientes`;
+  }
+  
+  function showNoResults() {
+    loading.classList.add('hidden');
+    error.classList.add('hidden');
+    clientsList.classList.add('hidden');
+    emptyState.classList.add('hidden');
+    
+    // Show no results message
+    const noResults = document.getElementById('noResults');
+    if (!noResults) {
+      const noResultsDiv = document.createElement('div');
+      noResultsDiv.id = 'noResults';
+      noResultsDiv.className = 'text-center py-12';
+      noResultsDiv.innerHTML = `
+        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <h3 class="mt-2 text-sm font-medium text-gray-900">No se encontraron clientes</h3>
+        <p class="mt-1 text-sm text-gray-500">Intenta ajustar los filtros de búsqueda.</p>
+        <div class="mt-6">
+          <button onclick="clearFilters()" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors">
+            Limpiar filtros
+          </button>
+        </div>
+      `;
+      document.querySelector('.bg-white.rounded-lg.shadow').appendChild(noResultsDiv);
+    } else {
+      noResults.classList.remove('hidden');
+    }
+  }
+
+  // Crear o actualizar cliente
+  async function saveClient() {
+    console.log('=== saveClient LLAMADO ===');
+    console.log('Botón clickeado, editingClientId:', editingClientId);
+    console.log('isSaving:', isSaving);
+    
+    // Prevenir múltiples ejecuciones simultáneas
+    if (isSaving) {
+      console.log('Ya se está guardando, ignorando click adicional');
+      return;
+    }
+    
+    isSaving = true;
+    console.log('=== INICIO saveClient ===');
+    console.log('Centrales actuales:', clientCentrales);
+    
+    try {
+      clearFieldErrors();
+      formError.classList.add('hidden');
+      
+      // Recopilar datos del formulario
+      const formData = new FormData(clientForm);
+      const clientData = {};
+      
+      // Campos que siempre deben estar presentes (obligatorios)
+      const requiredFields = ['name', 'email', 'address', 'status'];
+      
+      // Campos opcionales que deben enviarse como null si están vacíos
+      const optionalFields = ['phone', 'mobile', 'city', 'state', 'zipCode', 'contactPerson', 'contactoTelefono', 'contactoCelular', 'notes'];
+      
+      for (const [key, value] of formData.entries()) {
+        if (requiredFields.includes(key)) {
+          // Campos obligatorios: siempre enviar el valor (trim)
+          clientData[key] = value.trim();
+        } else if (optionalFields.includes(key)) {
+          // Campos opcionales: enviar null si está vacío, o el valor si tiene contenido
+          clientData[key] = value.trim() || null;
+        } else {
+          // Otros campos: comportamiento por defecto
+          if (value.trim()) {
+            clientData[key] = value.trim();
+          }
+        }
+      }
+      
+      // Configuración de mantenimiento
+      const frecuenciaSeleccionada = document.querySelector('input[name="frecuenciaMantenimiento"]:checked')?.value || '';
+      
+      // Mantener compatibilidad con campo antiguo (ANTES de asignar frecuenciaMantenimiento)
+      clientData.tieneMantenimiento = !!frecuenciaSeleccionada;
+      
+      clientData.frecuenciaMantenimiento = frecuenciaSeleccionada || null;
+      
+      console.log('💾 Guardando configuración de mantenimiento:', {
+        frecuenciaSeleccionada,
+        frecuenciaMantenimiento: clientData.frecuenciaMantenimiento,
+        tieneMantenimiento: clientData.tieneMantenimiento
+      });
+      
+      // Solo enviar diaPreferido y mesInicio si hay frecuencia seleccionada
+      if (frecuenciaSeleccionada) {
+        if (frecuenciaSeleccionada === 'SEMANAL') {
+          clientData.diaPreferidoMantenimiento = parseInt(diaSemanaSelect?.value || '1');
+        } else if (frecuenciaSeleccionada === 'QUINCENAL') {
+          clientData.diaPreferidoMantenimiento = parseInt(diaQuincenalSelect?.value || '1');
+        } else {
+          // MENSUAL, BIMESTRAL, TRIMESTRAL, CUATRIMESTRAL
+          clientData.diaPreferidoMantenimiento = parseInt(diaMensualSelect?.value || '1');
+        }
+        
+        // Mes de inicio solo para BIMESTRAL, TRIMESTRAL, CUATRIMESTRAL
+        if (['BIMESTRAL', 'TRIMESTRAL', 'CUATRIMESTRAL'].includes(frecuenciaSeleccionada)) {
+          clientData.mesInicioMantenimiento = parseInt(mesInicioSelect?.value || '1');
+        } else {
+          clientData.mesInicioMantenimiento = null;
+        }
+      } else {
+        clientData.diaPreferidoMantenimiento = null;
+        clientData.mesInicioMantenimiento = null;
+      }
+      
+      console.log('💾 Datos completos de mantenimiento a enviar:', {
+        frecuenciaMantenimiento: clientData.frecuenciaMantenimiento,
+        diaPreferidoMantenimiento: clientData.diaPreferidoMantenimiento,
+        mesInicioMantenimiento: clientData.mesInicioMantenimiento,
+        tieneMantenimiento: clientData.tieneMantenimiento
+      });
+
+      // Validar formulario
+      const validation = validateClientForm(clientData);
+      
+      if (!validation.isValid) {
+        // Mostrar errores de validación
+        Object.entries(validation.errors).forEach(([field, message]) => {
+          showFieldError(field, message);
+        });
+        showFormError('Por favor, corrige los errores en el formulario');
+        return;
+      }
+
+      // Disable button during save
+      saveClientBtn.disabled = true;
+      const originalText = saveButtonText.textContent;
+      saveButtonText.textContent = 'Guardando...';
+      
+      await ensureAuth();
+      
+      let response;
+      if (editingClientId) {
+        response = await apiCall(`/clients/${editingClientId}`, {
+          method: 'PUT',
+          body: JSON.stringify(clientData)
+        });
+      } else {
+        response = await apiCall('/clients', {
+          method: 'POST',
+          body: JSON.stringify(clientData)
+        });
+      }
+
+      if (response.success) {
+        const savedClientId = editingClientId || response.data?.id;
+        
+        console.log('Cliente guardado, ID:', savedClientId);
+        console.log('Centrales a guardar:', clientCentrales.length);
+        
+        let centralesError = null;
+        
+        // Guardar centrales si hay
+        if (savedClientId && clientCentrales.length > 0) {
+          try {
+            await saveCentrales(savedClientId);
+            console.log('Centrales guardadas exitosamente');
+          } catch (centralError) {
+            console.error('Error guardando centrales:', centralError);
+            centralesError = centralError.message;
+          }
+        }
+        
+        // Siempre cerrar el modal y recargar, incluso si hubo error en centrales
+        closeModal();
+        loadClients();
+        
+        // Mostrar mensaje apropiado
+        if (centralesError) {
+          if (window.showErrorToast) {
+            window.showErrorToast('Cliente guardado pero hubo un error al guardar las centrales: ' + centralesError);
+          }
+        } else {
+          if (window.showSuccessToast) {
+            window.showSuccessToast(response.message || (editingClientId ? 'Cliente actualizado correctamente' : 'Cliente creado correctamente'));
+          }
+        }
+      } else {
+        showFormError(response.message || 'Error al guardar cliente');
+      }
+    } catch (err) {
+      console.error('Save client error:', err);
+      
+      // Handle validation errors from backend
+      if (err.message.includes('Datos inválidos') && err.errors) {
+        err.errors.forEach(error => {
+          if (error.path && error.path.length > 0) {
+            showFieldError(error.path[0], error.message);
+          }
+        });
+      } else {
+        showFormError('Error: ' + err.message);
+      }
+    } finally {
+      saveClientBtn.disabled = false;
+      saveButtonText.textContent = editingClientId ? 'Actualizar' : 'Guardar';
+      isSaving = false; // Liberar el flag
+    }
+  }
+
+  // Guardar centrales del cliente
+  async function saveCentrales(clientId) {
+    try {
+      console.log('Guardando centrales para cliente:', clientId);
+      console.log('Centrales a guardar:', clientCentrales);
+      
+      // Primero, obtener centrales existentes
+      const existingResponse = await apiCall(`/cliente-centrales/client/${clientId}`);
+      const existingCentrales = existingResponse.success ? existingResponse.data : [];
+      
+      console.log('Centrales existentes:', existingCentrales);
+      
+      // Eliminar centrales que ya no están en la lista
+      for (const existing of existingCentrales) {
+        const stillExists = clientCentrales.some(c => c.id === existing.id);
+        if (!stillExists) {
+          console.log('Eliminando central:', existing.id);
+          await apiCall(`/cliente-centrales/${existing.id}`, {
+            method: 'DELETE'
+          });
+        }
+      }
+      
+      // Crear o actualizar centrales
+      for (const central of clientCentrales) {
+        const centralData = {
+          clientId,
+          tipoCentralId: central.tipoCentralId,
+          submodelo: central.submodelo || null,
+          numeroSerie: central.numeroSerie || null,
+          ubicacion: central.ubicacion || null,
+          observaciones: central.observaciones || null
+        };
+        
+        console.log('Procesando central:', central);
+        
+        if (central.id) {
+          // Actualizar existente
+          console.log('Actualizando central existente:', central.id);
+          await apiCall(`/cliente-centrales/${central.id}`, {
+            method: 'PUT',
+            body: JSON.stringify(centralData)
+          });
+        } else {
+          // Crear nueva
+          console.log('Creando nueva central:', centralData);
+          const response = await apiCall('/cliente-centrales', {
+            method: 'POST',
+            body: JSON.stringify(centralData)
+          });
+          console.log('Central creada:', response);
+        }
+      }
+      
+      console.log('Centrales guardadas correctamente');
+    } catch (err) {
+      console.error('Error saving centrales:', err);
+      // Mostrar el error al usuario
+      throw err;
+    }
+  }
+
+  // Editar cliente
+  async function editClient(id) {
+    try {
+      const client = clients.find(c => c.id === id);
+      if (client) {
+        openModal(client);
+      } else {
+        // Fetch client from API if not in local array
+        await ensureAuth();
+        const response = await apiCall(`/clients/${id}`);
+        if (response.success) {
+          openModal(response.data);
+        } else {
+          if (window.showErrorToast) {
+            window.showErrorToast('Cliente no encontrado');
+          }
+        }
+      }
+    } catch (err) {
+      window.uxUtils.handleApiError(err, 'cargar cliente');
+    }
+  }
+
+  // Eliminar cliente
+  async function deleteClient(id) {
+    const client = clients.find(c => c.id === id);
+    const clientName = client ? client.name : 'este cliente';
+    
+    // Usar el nuevo diálogo de confirmación elegante
+    const confirmed = await window.uxUtils.confirmDangerousAction({
+      title: '¿Eliminar cliente?',
+      message: `Se eliminará permanentemente a ${clientName}. Esta acción no se puede deshacer.`,
+      confirmText: 'Eliminar',
+      type: 'danger'
+    });
+
+    if (!confirmed) {
+      return;
+    }
+    
+    try {
+      // Usar withLoading para manejar el estado de carga
+      await window.uxUtils.withLoading(
+        async () => {
+          await ensureAuth();
+          const response = await apiCall(`/clients/${id}`, { method: 'DELETE' });
+          
+          if (!response.success) {
+            throw new Error(response.message || 'Error al eliminar cliente');
+          }
+          
+          await loadClients();
+        },
+        {
+          showGlobal: true,
+          successMessage: `Cliente ${clientName} eliminado correctamente`,
+          errorMessage: 'Error eliminando cliente'
+        }
+      );
+    } catch (err) {
+      window.uxUtils.handleApiError(err, 'eliminar cliente');
+    }
+  }
+
+  // Utilidades
+  function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  function getStatusClass(status) {
+    switch (status) {
+      case 'active': return 'bg-green-100 text-green-800';
+      case 'inactive': return 'bg-gray-100 text-gray-800';
+      case 'suspended': return 'bg-red-100 text-red-800';
+      default: return 'bg-gray-100 text-gray-800';
+    }
+  }
+
+  function getStatusText(status) {
+    switch (status) {
+      case 'active': return 'Activo';
+      case 'inactive': return 'Inactivo';
+      case 'suspended': return 'Suspendido';
+      default: return status;
+    }
+  }
+
+  // Event listeners
+  console.log('Agregando event listeners...');
+  console.log('saveClientBtn existe:', !!saveClientBtn);
+  
+  newClientBtn?.addEventListener('click', () => openModal());
+  emptyNewClientBtn?.addEventListener('click', () => openModal());
+  
+  if (saveClientBtn) {
+    saveClientBtn.addEventListener('click', (e) => {
+      console.log('Click en saveClientBtn detectado!', e);
+      console.log('Botón deshabilitado?', saveClientBtn.disabled);
+      saveClient();
+    });
+    console.log('Event listener agregado a saveClientBtn');
+  } else {
+    console.error('saveClientBtn NO encontrado!');
+  }
+  
+  cancelBtn?.addEventListener('click', closeModal);
+
+  // Validación en tiempo real
+  const fieldsToValidate = ['name', 'email', 'phone', 'mobile', 'address', 'zipCode', 'tipoCentral'];
+  fieldsToValidate.forEach(fieldName => {
+    const field = clientForm?.[fieldName];
+    if (field) {
+      field.addEventListener('blur', () => {
+        const error = validateField(fieldName, field.value);
+        if (error) {
+          showFieldError(fieldName, error);
+        } else {
+          clearFieldError(fieldName);
+        }
+      });
+      
+      // Limpiar error mientras escribe
+      field.addEventListener('input', () => {
+        clearFieldError(fieldName);
+      });
+    }
+  });
+
+  // Filter event listeners
+  document.getElementById('searchFilter')?.addEventListener('input', debounce(applyFilters, 300));
+  document.getElementById('tipoCentralFilter')?.addEventListener('change', applyFilters);
+  document.getElementById('statusFilter')?.addEventListener('change', applyFilters);
+  document.getElementById('mantenimientoFilter')?.addEventListener('change', applyFilters);
+  document.getElementById('clearFilters')?.addEventListener('click', clearFilters);
+
+  // Pagination event listeners
+  document.getElementById('pagination-prev')?.addEventListener('click', prevPage);
+  document.getElementById('pagination-next')?.addEventListener('click', nextPage);
+  document.getElementById('pagination-prev-mobile')?.addEventListener('click', prevPage);
+  document.getElementById('pagination-next-mobile')?.addEventListener('click', nextPage);
+  document.getElementById('pagination-items-per-page')?.addEventListener('change', (e) => {
+    changeItemsPerPage(e.target.value);
+  });
+
+  // Debounce function for search
+  function debounce(func, wait) {
+    let timeout;
+    return function executedFunction(...args) {
+      const later = () => {
+        clearTimeout(timeout);
+        func(...args);
+      };
+      clearTimeout(timeout);
+      timeout = setTimeout(later, wait);
+    };
+  }
+
+  // Import functionality
+  const importModal = document.getElementById('importModal');
+  const importClientsBtn = document.getElementById('importClientsBtn');
+  const closeImportBtn = document.getElementById('closeImportBtn');
+  const fileInput = document.getElementById('fileInput');
+  const dropZone = document.getElementById('dropZone');
+  const previewBtn = document.getElementById('previewBtn');
+  const importBtn = document.getElementById('importBtn');
+  
+  let currentFile = null;
+  let previewData = null;
+
+  // Import modal controls
+  importClientsBtn?.addEventListener('click', openImportModal);
+  closeImportBtn?.addEventListener('click', closeImportModal);
+  
+  // File input and drag & drop
+  dropZone?.addEventListener('click', () => fileInput?.click());
+  fileInput?.addEventListener('change', handleFileSelect);
+  
+  // Drag and drop handlers
+  dropZone?.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dropZone.classList.add('border-blue-400', 'bg-blue-50');
+  });
+  
+  dropZone?.addEventListener('dragleave', (e) => {
+    e.preventDefault();
+    dropZone.classList.remove('border-blue-400', 'bg-blue-50');
+  });
+  
+  dropZone?.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropZone.classList.remove('border-blue-400', 'bg-blue-50');
+    
+    const files = e.dataTransfer.files;
+    if (files.length > 0) {
+      handleFile(files[0]);
+    }
+  });
+  
+  previewBtn?.addEventListener('click', previewImport);
+  importBtn?.addEventListener('click', executeImport);
+
+  function openImportModal() {
+    resetImportModal();
+    importModal.classList.remove('hidden');
+  }
+
+  function closeImportModal() {
+    importModal.classList.add('hidden');
+    resetImportModal();
+  }
+
+  function resetImportModal() {
+    currentFile = null;
+    previewData = null;
+    
+    // Show upload step
+    document.getElementById('uploadStep').classList.remove('hidden');
+    document.getElementById('previewStep').classList.add('hidden');
+    document.getElementById('resultsStep').classList.add('hidden');
+    document.getElementById('importLoading').classList.add('hidden');
+    document.getElementById('importError').classList.add('hidden');
+    
+    // Hide buttons
+    document.getElementById('previewBtn').classList.add('hidden');
+    document.getElementById('importBtn').classList.add('hidden');
+    
+    // Reset file info
+    document.getElementById('fileInfo').classList.add('hidden');
+    
+    // Reset file input
+    if (fileInput) fileInput.value = '';
+  }
+
+  function handleFileSelect(e) {
+    const file = e.target.files[0];
+    if (file) {
+      handleFile(file);
+    }
+  }
+
+  function handleFile(file) {
+    // Validate file type
+    const validTypes = ['.csv', '.xlsx', '.xls'];
+    const fileExtension = '.' + file.name.split('.').pop().toLowerCase();
+    
+    if (!validTypes.includes(fileExtension)) {
+      showImportError('Tipo de archivo no soportado. Use CSV o Excel (.xlsx, .xls)');
+      return;
+    }
+    
+    // Validate file size (10MB max)
+    if (file.size > 10 * 1024 * 1024) {
+      showImportError('El archivo es demasiado grande. Máximo 10MB permitido.');
+      return;
+    }
+    
+    currentFile = file;
+    
+    // Show file info
+    document.getElementById('fileName').textContent = file.name;
+    document.getElementById('fileSize').textContent = formatFileSize(file.size);
+    document.getElementById('fileInfo').classList.remove('hidden');
+    document.getElementById('previewBtn').classList.remove('hidden');
+  }
+
+  async function previewImport() {
+    if (!currentFile) return;
+    
+    try {
+      showImportLoading('Analizando archivo...');
+      
+      const formData = new FormData();
+      formData.append('file', currentFile);
+      
+      await ensureAuth();
+      
+      const response = await fetch(`${API_BASE}/clients/preview-import`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${authToken}`
+        },
+        body: formData
+      });
+      
+      const result = await response.json();
+      
+      if (!response.ok) {
+        throw new Error(result.message || 'Error al procesar archivo');
+      }
+      
+      previewData = result.data;
+      showPreview(previewData);
+      
+    } catch (error) {
+      showImportError('Error al procesar archivo: ' + error.message);
+    } finally {
+      hideImportLoading();
+    }
+  }
+
+  function showPreview(data) {
+    // Hide upload step, show preview step
+    document.getElementById('uploadStep').classList.add('hidden');
+    document.getElementById('previewStep').classList.remove('hidden');
+    document.getElementById('importBtn').classList.remove('hidden');
+    
+    // Show preview info
+    document.getElementById('previewInfo').textContent = 
+      `${data.totalRows} filas encontradas en formato ${data.detectedFormat.toUpperCase()}`;
+    
+    // Show column mapping
+    const mappingContainer = document.getElementById('columnMapping');
+    mappingContainer.innerHTML = data.columns.map(col => `
+      <div class="flex items-center gap-4 p-3 bg-white border border-gray-200 rounded">
+        <div class="flex-1">
+          <span class="font-medium text-gray-900">${escapeHtml(col.original)}</span>
+        </div>
+        <div class="flex-1">
+          <select class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm" data-original="${col.original}">
+            <option value="">No mapear</option>
+            <option value="name" ${col.mapped === 'name' ? 'selected' : ''}>Empresa</option>
+            <option value="email" ${col.mapped === 'email' ? 'selected' : ''}>Email</option>
+            <option value="phone" ${col.mapped === 'phone' ? 'selected' : ''}>Teléfono</option>
+            <option value="mobile" ${col.mapped === 'mobile' ? 'selected' : ''}>Celular</option>
+            <option value="address" ${col.mapped === 'address' ? 'selected' : ''}>Dirección</option>
+            <option value="city" ${col.mapped === 'city' ? 'selected' : ''}>Ciudad</option>
+            <option value="state" ${col.mapped === 'state' ? 'selected' : ''}>Provincia</option>
+            <option value="zipCode" ${col.mapped === 'zipCode' ? 'selected' : ''}>Código Postal</option>
+            <option value="contactPerson" ${col.mapped === 'contactPerson' ? 'selected' : ''}>Persona de Contacto</option>
+            <option value="tipoCentral" ${col.mapped === 'tipoCentral' ? 'selected' : ''}>Tipo de Central</option>
+            <option value="submodelo" ${col.mapped === 'submodelo' ? 'selected' : ''}>Submodelo</option>
+            <option value="tieneMantenimiento" ${col.mapped === 'tieneMantenimiento' ? 'selected' : ''}>Tiene Mantenimiento</option>
+            <option value="notes" ${col.mapped === 'notes' ? 'selected' : ''}>Notas</option>
+            <option value="status" ${col.mapped === 'status' ? 'selected' : ''}>Estado</option>
+          </select>
+          ${col.confidence ? `<div class="text-xs text-green-600 mt-1">Sugerido automáticamente (${Math.round(col.confidence * 100)}% confianza)</div>` : ''}
+        </div>
+      </div>
+    `).join('');
+    
+    // Show sample data
+    const headers = document.getElementById('previewHeaders');
+    const tbody = document.getElementById('previewData');
+    
+    headers.innerHTML = data.columns.map(col => 
+      `<th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">${escapeHtml(col.original)}</th>`
+    ).join('');
+    
+    tbody.innerHTML = data.sampleData.map(row => 
+      `<tr>${data.columns.map(col => 
+        `<td class="px-4 py-2 text-sm text-gray-900">${escapeHtml(row[col.original] || '')}</td>`
+      ).join('')}</tr>`
+    ).join('');
+  }
+
+  async function executeImport() {
+    if (!currentFile || !previewData) return;
+    
+    try {
+      showImportLoading('Importando clientes...');
+      
+      // Get column mapping from selects
+      const columnMapping = {};
+      const mappingSelects = document.querySelectorAll('#columnMapping select');
+      mappingSelects.forEach(select => {
+        const original = select.dataset.original;
+        const mapped = select.value;
+        if (mapped) {
+          columnMapping[original] = mapped;
+        }
+      });
+      
+      const formData = new FormData();
+      formData.append('file', currentFile);
+      formData.append('columnMapping', JSON.stringify(columnMapping));
+      
+      await ensureAuth();
+      
+      const response = await fetch(`${API_BASE}/clients/import`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${authToken}`
+        },
+        body: formData
+      });
+      
+      const result = await response.json();
+      
+      if (!response.ok) {
+        throw new Error(result.message || 'Error al importar clientes');
+      }
+      
+      showImportResults(result.data);
+      
+      // Reload clients list
+      loadClients();
+      
+    } catch (error) {
+      showImportError('Error al importar clientes: ' + error.message);
+    } finally {
+      hideImportLoading();
+    }
+  }
+
+  function showImportResults(results) {
+    // Hide preview step, show results step
+    document.getElementById('previewStep').classList.add('hidden');
+    document.getElementById('resultsStep').classList.remove('hidden');
+    document.getElementById('importBtn').classList.add('hidden');
+    
+    // Mostrar toast de éxito
+    if (window.showSuccessToast) {
+      window.showSuccessToast(`Importación completada: ${results.success} clientes importados`);
+    }
+    
+    // Show summary
+    const summary = document.getElementById('importSummary');
+    summary.innerHTML = `
+      <div class="grid grid-cols-3 gap-4 text-center">
+        <div>
+          <div class="text-2xl font-bold text-green-600">${results.success}</div>
+          <div class="text-sm">Importados</div>
+        </div>
+        <div>
+          <div class="text-2xl font-bold text-yellow-600">${results.duplicates}</div>
+          <div class="text-sm">Duplicados</div>
+        </div>
+        <div>
+          <div class="text-2xl font-bold text-red-600">${results.errors}</div>
+          <div class="text-sm">Errores</div>
+        </div>
+      </div>
+    `;
+    
+    // Show details
+    const details = document.getElementById('importDetails');
+    let detailsHtml = '';
+    
+    if (results.details.duplicates.length > 0) {
+      detailsHtml += `
+        <div class="bg-yellow-50 border border-yellow-200 rounded p-4">
+          <h5 class="font-medium text-yellow-900 mb-2">Clientes Duplicados (${results.details.duplicates.length})</h5>
+          <div class="text-sm text-yellow-800 space-y-1">
+            ${results.details.duplicates.slice(0, 5).map(dup => 
+              `<div>Fila ${dup.row}: ${dup.email}</div>`
+            ).join('')}
+            ${results.details.duplicates.length > 5 ? `<div>... y ${results.details.duplicates.length - 5} más</div>` : ''}
+          </div>
+        </div>
+      `;
+    }
+    
+    if (results.details.errors.length > 0) {
+      detailsHtml += `
+        <div class="bg-red-50 border border-red-200 rounded p-4">
+          <h5 class="font-medium text-red-900 mb-2">Errores de Importación (${results.details.errors.length})</h5>
+          <div class="text-sm text-red-800 space-y-1">
+            ${results.details.errors.slice(0, 5).map(err => 
+              `<div>Fila ${err.row}: ${err.error}</div>`
+            ).join('')}
+            ${results.details.errors.length > 5 ? `<div>... y ${results.details.errors.length - 5} más</div>` : ''}
+          </div>
+        </div>
+      `;
+    }
+    
+    details.innerHTML = detailsHtml;
+  }
+
+  function showImportLoading(text) {
+    document.getElementById('loadingText').textContent = text;
+    document.getElementById('importLoading').classList.remove('hidden');
+    document.getElementById('importError').classList.add('hidden');
+  }
+
+  function hideImportLoading() {
+    document.getElementById('importLoading').classList.add('hidden');
+  }
+
+  function showImportError(message) {
+    document.getElementById('importErrorText').textContent = message;
+    document.getElementById('importError').classList.remove('hidden');
+    document.getElementById('importLoading').classList.add('hidden');
+    
+    // También mostrar toast
+    if (window.showErrorToast) {
+      window.showErrorToast(message);
+    }
+  }
+
+  function formatFileSize(bytes) {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+  }
+
+  // Close modal on outside click
+  clientModal?.addEventListener('click', (e) => {
+    if (e.target === clientModal) {
+      closeModal();
+    }
+  });
+
+  // Close modal on Escape key
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !clientModal.classList.contains('hidden')) {
+      closeModal();
+    }
+  });
+
+  // ============================================
+  // GESTIÓN DE CENTRALES
+  // ============================================
+
+  // Elementos DOM - Centrales
+  const centralesList = document.getElementById('centralesList');
+  const centralesEmpty = document.getElementById('centralesEmpty');
+  const addCentralBtn = document.getElementById('addCentralBtn');
+  const centralModal = document.getElementById('centralModal');
+  const centralModalTitle = document.getElementById('centralModalTitle');
+  const centralForm = document.getElementById('centralForm');
+  const saveCentralBtn = document.getElementById('saveCentralBtn');
+  const saveCentralText = document.getElementById('saveCentralText');
+  const cancelCentralBtn = document.getElementById('cancelCentralBtn');
+  const centralFormError = document.getElementById('centralFormError');
+  const centralFormErrorText = document.getElementById('centralFormErrorText');
+  const centralTipoCentralId = document.getElementById('centralTipoCentralId');
+  const centralSubmodelo = document.getElementById('centralSubmodelo');
+
+  // Cargar tipos de centrales para el modal
+  async function loadTiposCentralForModal() {
+    try {
+      await ensureAuth();
+      const response = await apiCall('/tipos-central');
+      
+      if (response.success) {
+        tiposCentral = response.data.filter(t => t.activo);
+        renderTiposCentralSelect();
+      }
+    } catch (err) {
+      console.error('Error loading tipos central:', err);
+    }
+  }
+
+  // Renderizar select de tipos de centrales
+  function renderTiposCentralSelect() {
+    if (!centralTipoCentralId) return;
+    
+    const currentValue = centralTipoCentralId.value;
+    
+    centralTipoCentralId.innerHTML = '<option value="">Seleccionar tipo...</option>' +
+      tiposCentral.map(tipo => `
+        <option value="${tipo.id}">${escapeHtml(tipo.nombre)}</option>
+      `).join('');
+    
+    if (currentValue) {
+      centralTipoCentralId.value = currentValue;
+      updateSubmodelosSelect(currentValue);
+    }
+  }
+
+  // Actualizar select de submodelos según el tipo seleccionado
+  function updateSubmodelosSelect(tipoCentralId) {
+    if (!centralSubmodelo) return;
+    
+    const tipo = tiposCentral.find(t => t.id === tipoCentralId);
+    
+    if (tipo && tipo.submodelos && tipo.submodelos.length > 0) {
+      centralSubmodelo.innerHTML = '<option value="">Seleccionar submodelo...</option>' +
+        tipo.submodelos.map(sub => `
+          <option value="${escapeHtml(sub)}">${escapeHtml(sub)}</option>
+        `).join('');
+      centralSubmodelo.disabled = false;
+    } else {
+      centralSubmodelo.innerHTML = '<option value="">No hay submodelos disponibles</option>';
+      centralSubmodelo.disabled = true;
+    }
+  }
+
+  // Cargar centrales de un cliente
+  async function loadClientCentrales(clientId) {
+    console.log('=== loadClientCentrales INICIO ===');
+    console.log('Cliente ID:', clientId);
+    console.log('Centrales antes de cargar:', clientCentrales.length);
+    
+    try {
+      await ensureAuth();
+      const response = await apiCall(`/cliente-centrales/client/${clientId}`);
+      
+      if (response.success) {
+        clientCentrales = response.data;
+        console.log('Centrales cargadas desde API:', clientCentrales.length);
+        console.log('Datos:', clientCentrales);
+        renderCentralesList();
+      }
+    } catch (err) {
+      console.error('Error loading client centrales:', err);
+      clientCentrales = [];
+      renderCentralesList();
+    }
+    
+    console.log('=== loadClientCentrales FIN ===');
+    console.log('Centrales después de cargar:', clientCentrales.length);
+  }
+
+  // Renderizar lista de centrales
+  function renderCentralesList() {
+    if (!centralesList || !centralesEmpty) return;
+    
+    if (clientCentrales.length === 0) {
+      centralesList.innerHTML = '';
+      centralesEmpty.classList.remove('hidden');
+    } else {
+      centralesEmpty.classList.add('hidden');
+      centralesList.innerHTML = clientCentrales.map((central, index) => `
+        <div class="border border-gray-200 rounded-lg p-4 hover:border-gray-300 transition-colors">
+          <div class="flex items-start justify-between">
+            <div class="flex-1">
+              <div class="flex items-center gap-2">
+                <h4 class="text-sm font-medium text-gray-900">
+                  ${central.tipoCentral ? escapeHtml(central.tipoCentral.nombre) : 'Tipo desconocido'}
+                </h4>
+                ${central.submodelo ? `<span class="px-2 py-0.5 text-xs rounded-full bg-blue-100 text-blue-700">${escapeHtml(central.submodelo)}</span>` : ''}
+              </div>
+              ${central.ubicacion ? `<p class="text-sm text-gray-600 mt-1">📍 ${escapeHtml(central.ubicacion)}</p>` : ''}
+              ${central.numeroSerie ? `<p class="text-xs text-gray-500 mt-1">S/N: ${escapeHtml(central.numeroSerie)}</p>` : ''}
+              ${central.observaciones ? `<p class="text-xs text-gray-500 mt-1">${escapeHtml(central.observaciones)}</p>` : ''}
+            </div>
+            <div class="flex gap-2 ml-4">
+              <button 
+                type="button"
+                onclick="editCentral(${index})"
+                class="p-2 text-blue-600 hover:bg-blue-50 rounded-md transition-colors"
+                title="Editar"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                </svg>
+              </button>
+              <button 
+                type="button"
+                onclick="removeCentral(${index})"
+                class="p-2 text-red-600 hover:bg-red-50 rounded-md transition-colors"
+                title="Eliminar"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+  }
+
+  // Abrir modal de central
+  function openCentralModal(central = null, index = null) {
+    editingCentralIndex = index;
+    
+    const tipoCentralIdField = document.getElementById('centralTipoCentralId');
+    const submodeloField = document.getElementById('centralSubmodelo');
+    const numeroSerieField = centralForm.querySelector('[name="numeroSerie"]');
+    const ubicacionField = centralForm.querySelector('[name="ubicacion"]');
+    const observacionesField = centralForm.querySelector('[name="observaciones"]');
+    
+    if (central) {
+      centralModalTitle.textContent = 'Editar Central';
+      saveCentralText.textContent = 'Actualizar';
+      
+      if (tipoCentralIdField) {
+        tipoCentralIdField.value = central.tipoCentralId || central.tipoCentral?.id || '';
+        if (tipoCentralIdField.value) {
+          updateSubmodelosSelect(tipoCentralIdField.value);
+        }
+      }
+      if (submodeloField) submodeloField.value = central.submodelo || '';
+      if (numeroSerieField) numeroSerieField.value = central.numeroSerie || '';
+      if (ubicacionField) ubicacionField.value = central.ubicacion || '';
+      if (observacionesField) observacionesField.value = central.observaciones || '';
+    } else {
+      centralModalTitle.textContent = 'Agregar Central';
+      saveCentralText.textContent = 'Agregar';
+      centralForm.reset();
+      if (submodeloField) {
+        submodeloField.innerHTML = '<option value="">Seleccionar submodelo...</option>';
+        submodeloField.disabled = true;
+      }
+    }
+    
+    centralFormError?.classList.add('hidden');
+    centralModal?.classList.remove('hidden');
+  }
+
+  function closeCentralModal() {
+    centralModal?.classList.add('hidden');
+    editingCentralIndex = null;
+  }
+
+  // Guardar central (agregar a la lista temporal)
+  function saveCentral() {
+    console.log('=== saveCentral INICIO ===');
+    console.log('Botón clickeado correctamente');
+    
+    // Acceder a los campos del formulario correctamente
+    const tipoCentralIdField = document.getElementById('centralTipoCentralId');
+    const submodeloField = document.getElementById('centralSubmodelo');
+    const numeroSerieField = centralForm?.querySelector('[name="numeroSerie"]');
+    const ubicacionField = centralForm?.querySelector('[name="ubicacion"]');
+    const observacionesField = centralForm?.querySelector('[name="observaciones"]');
+    
+    console.log('Elementos del formulario:', {
+      tipoCentralIdField: !!tipoCentralIdField,
+      submodeloField: !!submodeloField,
+      numeroSerieField: !!numeroSerieField,
+      ubicacionField: !!ubicacionField,
+      observacionesField: !!observacionesField,
+      centralForm: !!centralForm
+    });
+    
+    const tipoCentralId = tipoCentralIdField?.value || '';
+    const submodelo = submodeloField?.value || '';
+    const numeroSerie = numeroSerieField?.value?.trim() || '';
+    const ubicacion = ubicacionField?.value?.trim() || '';
+    const observaciones = observacionesField?.value?.trim() || '';
+    
+    console.log('Datos del formulario:', {
+      tipoCentralId,
+      submodelo,
+      numeroSerie,
+      ubicacion,
+      observaciones
+    });
+    
+    if (!tipoCentralId) {
+      console.log('ERROR: No se seleccionó tipo de central');
+      showCentralError('Debe seleccionar un tipo de central');
+      return;
+    }
+    
+    const tipoCentral = tiposCentral.find(t => t.id === tipoCentralId);
+    console.log('Tipo de central encontrado:', tipoCentral);
+    console.log('Tipos disponibles:', tiposCentral);
+    
+    if (!tipoCentral) {
+      console.log('ERROR: Tipo de central no encontrado en la lista');
+      showCentralError('Tipo de central no válido');
+      return;
+    }
+    
+    const centralData = {
+      tipoCentralId,
+      tipoCentral: {
+        id: tipoCentral.id,
+        nombre: tipoCentral.nombre,
+        submodelos: tipoCentral.submodelos
+      },
+      submodelo: submodelo || null,
+      numeroSerie: numeroSerie || null,
+      ubicacion: ubicacion || null,
+      observaciones: observaciones || null
+    };
+    
+    console.log('Central data creada:', centralData);
+    
+    if (editingCentralIndex !== null) {
+      // Editar existente
+      console.log('Editando central en índice:', editingCentralIndex);
+      clientCentrales[editingCentralIndex] = centralData;
+    } else {
+      // Agregar nuevo
+      console.log('Agregando nueva central');
+      clientCentrales.push(centralData);
+    }
+    
+    console.log('Central guardada. Total centrales:', clientCentrales.length);
+    console.log('Centrales actuales:', clientCentrales);
+    
+    renderCentralesList();
+    closeCentralModal();
+    
+    console.log('=== saveCentral FIN ===');
+  }
+
+  // Editar central
+  function editCentral(index) {
+    const central = clientCentrales[index];
+    if (central) {
+      openCentralModal(central, index);
+    }
+  }
+
+  // Remover central
+  async function removeCentral(index) {
+    const confirmed = await window.uxUtils.confirmDangerousAction({
+      title: '¿Eliminar central?',
+      message: 'Se eliminará esta central de la lista. Esta acción no se puede deshacer.',
+      confirmText: 'Eliminar',
+      type: 'danger'
+    });
+    
+    if (confirmed) {
+      clientCentrales.splice(index, 1);
+      renderCentralesList();
+    }
+  }
+
+  function showCentralError(message) {
+    if (centralFormErrorText) centralFormErrorText.textContent = message;
+    centralFormError?.classList.remove('hidden');
+  }
+
+  // Event listeners - Centrales
+  console.log('=== REGISTRANDO EVENT LISTENERS DE CENTRALES ===');
+  console.log('addCentralBtn:', addCentralBtn);
+  console.log('saveCentralBtn:', saveCentralBtn);
+  console.log('cancelCentralBtn:', cancelCentralBtn);
+  
+  addCentralBtn?.addEventListener('click', () => {
+    console.log('addCentralBtn clicked');
+    openCentralModal();
+  });
+  
+  saveCentralBtn?.addEventListener('click', () => {
+    console.log('saveCentralBtn clicked - event listener ejecutado');
+    saveCentral();
+  });
+  
+  cancelCentralBtn?.addEventListener('click', () => {
+    console.log('cancelCentralBtn clicked');
+    closeCentralModal();
+  });
+  
+  console.log('Event listeners de centrales registrados:', {
+    addCentralBtn: !!addCentralBtn,
+    saveCentralBtn: !!saveCentralBtn,
+    cancelCentralBtn: !!cancelCentralBtn
+  });
+  
+  // Actualizar submodelos cuando cambia el tipo
+  centralTipoCentralId?.addEventListener('change', (e) => {
+    updateSubmodelosSelect(e.target.value);
+  });
+
+  // Hacer funciones globales
+  window.editClient = editClient;
+  window.deleteClient = deleteClient;
+  window.clearFilters = clearFilters;
+  window.goToPage = goToPage;
+  window.nextPage = nextPage;
+  window.prevPage = prevPage;
+  window.changeItemsPerPage = changeItemsPerPage;
+  window.editCentral = editCentral;
+  window.removeCentral = removeCentral;
+
+  // ===== MANEJO DE FRECUENCIAS DE MANTENIMIENTO =====
+  
+  // Elementos DOM para configuración de mantenimiento
+  const radioButtons = document.querySelectorAll('input[name="frecuenciaMantenimiento"]');
+  const configFrecuencia = document.getElementById('configFrecuencia');
+  const configSemanal = document.getElementById('configSemanal');
+  const configQuincenal = document.getElementById('configQuincenal');
+  const configMensual = document.getElementById('configMensual');
+  const configMesInicio = document.getElementById('configMesInicio');
+  const diaSemanaSelect = document.getElementById('diaSemana');
+  const diaQuincenalSelect = document.getElementById('diaQuincenal');
+  const diaMensualSelect = document.getElementById('diaMensual');
+  const mesInicioSelect = document.getElementById('mesInicio');
+
+  // Actualizar configuración según frecuencia seleccionada
+  function actualizarConfiguracionMantenimiento() {
+    const frecuenciaSeleccionada = document.querySelector('input[name="frecuenciaMantenimiento"]:checked')?.value;
+    
+    // Ocultar todas las configuraciones
+    configFrecuencia?.classList.add('hidden');
+    configSemanal?.classList.add('hidden');
+    configQuincenal?.classList.add('hidden');
+    configMensual?.classList.add('hidden');
+    configMesInicio?.classList.add('hidden');
+    
+    if (!frecuenciaSeleccionada) return;
+    
+    // Mostrar configuración según frecuencia
+    configFrecuencia?.classList.remove('hidden');
+    
+    switch (frecuenciaSeleccionada) {
+      case 'SEMANAL':
+        configSemanal?.classList.remove('hidden');
+        actualizarTextoDiaSemana();
+        break;
+        
+      case 'QUINCENAL':
+        configQuincenal?.classList.remove('hidden');
+        actualizarTextoQuincenal();
+        break;
+        
+      case 'MENSUAL':
+        configMensual?.classList.remove('hidden');
+        actualizarInfoMensual('mensual');
+        break;
+        
+      case 'BIMESTRAL':
+        configMensual?.classList.remove('hidden');
+        configMesInicio?.classList.remove('hidden');
+        actualizarInfoMensual('bimestral');
+        break;
+        
+      case 'TRIMESTRAL':
+        configMensual?.classList.remove('hidden');
+        configMesInicio?.classList.remove('hidden');
+        actualizarInfoMensual('trimestral');
+        break;
+        
+      case 'CUATRIMESTRAL':
+        configMensual?.classList.remove('hidden');
+        configMesInicio?.classList.remove('hidden');
+        actualizarInfoMensual('cuatrimestral');
+        break;
+    }
+  }
+
+  function actualizarTextoDiaSemana() {
+    const dias = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+    const diaSeleccionado = parseInt(diaSemanaSelect?.value || '1');
+    const textoElement = document.getElementById('diaSemanaTexto');
+    if (textoElement) {
+      textoElement.textContent = dias[diaSeleccionado];
+    }
+  }
+
+  function actualizarTextoQuincenal() {
+    const dia = parseInt(diaQuincenalSelect?.value || '1');
+    const textoElement1 = document.getElementById('diaQuincenalTexto');
+    const textoElement2 = document.getElementById('diaQuincenalTexto2');
+    if (textoElement1) textoElement1.textContent = dia;
+    if (textoElement2) textoElement2.textContent = dia + 15;
+  }
+
+  function actualizarInfoMensual(tipo) {
+    const mensualInfo = document.getElementById('mensualInfo');
+    const dia = diaMensualSelect?.value || '1';
+    
+    if (!mensualInfo) return;
+    
+    switch (tipo) {
+      case 'mensual':
+        mensualInfo.textContent = `ℹ️ Se generará el día ${dia} de cada mes`;
+        break;
+      case 'bimestral':
+        mensualInfo.textContent = `ℹ️ Se generará el día ${dia} cada 2 meses`;
+        break;
+      case 'trimestral':
+        mensualInfo.textContent = `ℹ️ Se generará el día ${dia} cada 3 meses`;
+        break;
+      case 'cuatrimestral':
+        mensualInfo.textContent = `ℹ️ Se generará el día ${dia} cada 4 meses`;
+        break;
+    }
+  }
+
+  // Event listeners para cambios de frecuencia
+  radioButtons.forEach(radio => {
+    radio.addEventListener('change', actualizarConfiguracionMantenimiento);
+  });
+
+  // Event listeners para cambios en los selectores
+  diaSemanaSelect?.addEventListener('change', actualizarTextoDiaSemana);
+  diaQuincenalSelect?.addEventListener('change', actualizarTextoQuincenal);
+  diaMensualSelect?.addEventListener('change', () => {
+    const frecuencia = document.querySelector('input[name="frecuenciaMantenimiento"]:checked')?.value;
+    if (frecuencia === 'MENSUAL') actualizarInfoMensual('mensual');
+    else if (frecuencia === 'BIMESTRAL') actualizarInfoMensual('bimestral');
+    else if (frecuencia === 'TRIMESTRAL') actualizarInfoMensual('trimestral');
+    else if (frecuencia === 'CUATRIMESTRAL') actualizarInfoMensual('cuatrimestral');
+  });
+
+  // ===== FIN MANEJO DE FRECUENCIAS =====
+
+  // Inicializar
+  document.addEventListener('DOMContentLoaded', async () => {
+    // Apply RBAC first
+    await applyClientRBAC();
+    
+    // Then load clients
+    loadClients();
+  });
+
+  async function applyClientRBAC() {
+    try {
+      // Import RBAC module
+      const { hasRole, getCurrentUser } = await import('../../lib/rbac.js');
+      
+      const user = getCurrentUser();
+      console.log('Clients RBAC - Usuario actual:', user);
+      
+      if (!user) {
+        console.log('Clients RBAC - No hay usuario, permitiendo acceso');
+        return;
+      }
+      
+      // Técnicos solo pueden VER clientes, no editar ni crear
+      const isTech = hasRole('TECH');
+      
+      if (isTech) {
+        console.log('Clients RBAC - Aplicando restricciones para TECH');
+        
+        // Ocultar botones de crear e importar
+        const newClientBtn = document.getElementById('newClientBtn');
+        const emptyNewClientBtn = document.getElementById('emptyNewClientBtn');
+        const importClientsBtn = document.getElementById('importClientsBtn');
+        
+        if (newClientBtn) newClientBtn.style.display = 'none';
+        if (emptyNewClientBtn) emptyNewClientBtn.style.display = 'none';
+        if (importClientsBtn) importClientsBtn.style.display = 'none';
+        
+        // Deshabilitar todos los botones de editar y eliminar SOLO PARA TÉCNICOS
+        const disableButtons = () => {
+          const editButtons = document.querySelectorAll('[data-action="edit"]');
+          const deleteButtons = document.querySelectorAll('[data-action="delete"]');
+          
+          editButtons.forEach(btn => {
+            btn.disabled = true;
+            btn.style.opacity = '0.5';
+            btn.style.cursor = 'not-allowed';
+            btn.title = 'No tienes permisos para editar clientes';
+          });
+          
+          deleteButtons.forEach(btn => {
+            btn.disabled = true;
+            btn.style.opacity = '0.5';
+            btn.style.cursor = 'not-allowed';
+            btn.title = 'No tienes permisos para eliminar clientes';
+          });
+        };
+        
+        // Aplicar al cargar y después de cada actualización de tabla
+        setTimeout(disableButtons, 100);
+        
+        // Observer para detectar cambios en la tabla
+        const tableContainer = document.getElementById('clientsTableBody');
+        if (tableContainer) {
+          const observer = new MutationObserver(() => {
+            disableButtons();
+          });
+          observer.observe(tableContainer, { childList: true, subtree: true });
+        }
+        
+        console.log('Clients: Modo solo lectura activado para técnico');
+      } else {
+        console.log('Clients RBAC - Usuario es ADMIN o SUPERVISOR, sin restricciones');
+      }
+      
+      console.log('Clients: RBAC aplicado correctamente');
+    } catch (error) {
+      console.error('Clients: Error aplicando RBAC:', error);
+      // Continue without RBAC if there's an error
+    }
+  }
+</script>

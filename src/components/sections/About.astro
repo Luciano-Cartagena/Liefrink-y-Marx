@@ -1,0 +1,132 @@
+---
+import Section from '../ui/Section.astro';
+import Container from '../ui/Container.astro';
+import Card from '../ui/Card.astro';
+import Icon from '../ui/Icon.astro';
+
+// Datos de la empresa
+const stats = [
+  { number: '20+', label: 'Años de Experiencia' },
+  { number: '500+', label: 'Clientes Satisfechos' },
+  { number: '24/7', label: 'Soporte Técnico' },
+  { number: '99%', label: 'Uptime Garantizado' }
+];
+
+const values = [
+  {
+    icon: 'users',
+    title: 'Compromiso',
+    description: 'Nos comprometemos con el éxito de nuestros clientes, brindando soluciones que realmente funcionen.'
+  },
+  {
+    icon: 'shield',
+    title: 'Confiabilidad',
+    description: 'Más de 20 años en el mercado nos respaldan como partner tecnológico de confianza.'
+  },
+  {
+    icon: 'heart',
+    title: 'Calidad',
+    description: 'Trabajamos solo con las mejores marcas y tecnologías para garantizar resultados excepcionales.'
+  }
+];
+---
+
+<Section id="quienes-somos" background="white">
+  <Container>
+    
+    <!-- Título principal -->
+    <div class="text-center mb-16">
+      <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+        Quiénes Somos
+      </h2>
+      <p class="text-lg text-gray-600 max-w-3xl mx-auto">
+        Somos una empresa argentina especializada en soluciones tecnológicas para empresas. 
+        Desde 2004, ayudamos a organizaciones a optimizar sus comunicaciones y sistemas de información.
+      </p>
+    </div>
+
+    <!-- Contenido principal -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center mb-16">
+      
+      <!-- Texto -->
+      <div>
+        <h3 class="text-2xl font-semibold text-gray-900 mb-6">
+          Nuestra Historia
+        </h3>
+        
+        <div class="space-y-4 text-gray-600">
+          <p>
+            Fundada en Buenos Aires, <strong>Liefrink y Marx</strong> nació con la visión de 
+            democratizar el acceso a tecnologías de comunicación empresarial de alta calidad.
+          </p>
+          
+          <p>
+            A lo largo de más de dos décadas, hemos evolucionado junto con la tecnología, 
+            manteniéndonos siempre a la vanguardia en soluciones de voz, datos y 
+            comunicaciones unificadas.
+          </p>
+          
+          <p>
+            Hoy somos el partner tecnológico de confianza para empresas de todos los tamaños, 
+            desde startups hasta grandes corporaciones, ayudándolas a crecer y ser más eficientes.
+          </p>
+        </div>
+
+        <!-- Estadísticas -->
+        <div class="grid grid-cols-2 gap-4 mt-8">
+          {stats.map((stat) => (
+            <div class="text-center p-4 bg-blue-50 rounded-lg">
+              <div class="text-2xl font-bold text-blue-600">{stat.number}</div>
+              <div class="text-sm text-gray-600">{stat.label}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- Imagen placeholder -->
+      <div class="relative">
+        <div class="aspect-square bg-gradient-to-br from-blue-100 to-blue-200 rounded-2xl flex items-center justify-center">
+          <div class="text-center text-blue-600">
+            <Icon name="users" size="xl" class="mx-auto mb-4" />
+            <p class="text-sm font-medium">Nuestro Equipo</p>
+            <p class="text-xs opacity-75">Profesionales especializados</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Valores -->
+    <div>
+      <h3 class="text-2xl font-semibold text-gray-900 text-center mb-8">
+        Nuestros Valores
+      </h3>
+      
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {values.map((value) => (
+          <Card class="text-center">
+            
+            <!-- Icono -->
+            <div class="flex justify-center mb-4">
+              <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                <Icon name={value.icon} size="lg" class="text-blue-600" />
+              </div>
+            </div>
+
+            <!-- Título -->
+            <h4 class="text-lg font-semibold text-gray-900 mb-3">
+              {value.title}
+            </h4>
+
+            <!-- Descripción -->
+            <p class="text-gray-600 text-sm leading-relaxed">
+              {value.description}
+            </p>
+
+          </Card>
+        ))}
+      </div>
+    </div>
+
+  </Container>
+</Section>

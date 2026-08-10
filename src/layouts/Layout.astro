@@ -1,29 +1,37 @@
 ---
-import "../styles/global.css";// Supports weights 100-900
+import "../styles/global.css";
 import '@fontsource-variable/onest';
+import SEO from '../components/common/SEO.astro';
+import Header from '../components/layout/Header.astro';
+import Footer from '../components/layout/Footer.astro';
+
 interface Props {
 	title: string;
 	description: string;
+	canonical?: string;
+	image?: string;
+	type?: 'public' | 'admin';
 }
 
-import Header from '../components/Header.astro';
-
-const { title, description } = Astro.props;
+const { title, description, canonical, image, type = 'public' } = Astro.props;
 ---
 
 <!doctype html>
 <html lang="es">
 	<head>
-		<meta charset="UTF-8" />
-		<meta name="description" content={description} />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.png" />
-		<meta name="generator" content={Astro.generator} />
-		<title>{title}</title>
+		<SEO 
+			title={title}
+			description={description}
+			canonical={canonical}
+			image={image}
+		/>
 	</head>
-	<body>
-		<Header />
-		<slot />
+	<body class={type === 'admin' ? 'admin-layout' : 'public-layout'}>
+		{type === 'public' && <Header />}
+		<main role="main">
+			<slot />
+		</main>
+		{type === 'public' && <Footer />}
     <script
       src="https://liefrink.ras.yeastar.com/live_chat.v1.0.0.js?channelNumber=LC00001"
       is:inline

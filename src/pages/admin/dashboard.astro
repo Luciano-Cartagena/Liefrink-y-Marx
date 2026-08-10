@@ -1,0 +1,645 @@
+---
+import SimpleAdminLayout from '../../layouts/SimpleAdminLayout.astro';
+import StatCard from '../../components/dashboard/StatCard.astro';
+import ChartCard from '../../components/dashboard/ChartCard.astro';
+import ActivityFeed from '../../components/dashboard/ActivityFeed.astro';
+---
+
+<SimpleAdminLayout title="Dashboard">
+  
+  <div class="space-y-6">
+    
+    <!-- Header -->
+    <div class="flex justify-between items-center">
+      <div>
+        <h1 class="text-2xl font-bold text-gray-900">Dashboard</h1>
+        <p class="text-gray-600">Resumen general del sistema</p>
+      </div>
+      <button 
+        id="refreshBtn"
+        class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg shadow-sm transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+      >
+        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+        </svg>
+        Actualizar
+      </button>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      
+      <!-- Total Clientes (solo ADMIN y SUPERVISOR) -->
+      <div id="clientsCard" class="admin-supervisor-only">
+        <StatCard 
+          title="Total Clientes"
+          value="..."
+          subtitle="Clientes registrados"
+          icon="users"
+          color="blue"
+        />
+      </div>
+
+      <!-- Clientes Activos (solo ADMIN y SUPERVISOR) -->
+      <div id="activeClientsCard" class="admin-supervisor-only">
+        <StatCard 
+          title="Clientes Activos"
+          value="..."
+          subtitle="Estado activo"
+          icon="users"
+          color="green"
+        />
+      </div>
+
+      <!-- Total Reclamos -->
+      <div id="reclamosCard">
+        <StatCard 
+          title="Total Reclamos"
+          value="..."
+          subtitle="Reclamos creados"
+          icon="tickets"
+          color="yellow"
+        />
+      </div>
+
+      <!-- Reclamos Abiertos -->
+      <div id="openReclamosCard">
+        <StatCard 
+          title="Reclamos Abiertos"
+          value="..."
+          subtitle="Pendientes de resolución"
+          icon="tickets"
+          color="red"
+        />
+      </div>
+
+    </div>
+
+    <!-- Charts Row -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      
+      <!-- Reclamos por Estado -->
+      <ChartCard 
+        title="Reclamos por Estado"
+        subtitle="Distribución actual de reclamos"
+        id="reclamoStatusChart"
+        height="250px"
+      />
+
+      <!-- Reclamos por Tipo Central -->
+      <ChartCard 
+        title="Reclamos por Tipo Central"
+        subtitle="Distribución por tipo de central"
+        id="reclamoTypeChart"
+        height="250px"
+      />
+
+    </div>
+
+    <!-- Activity Row -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      
+      <!-- Actividad Reciente - Reclamos -->
+      <ActivityFeed 
+        title="Reclamos Recientes"
+        id="recentReclamos"
+      />
+
+      <!-- Actividad Reciente - Clientes -->
+      <ActivityFeed 
+        title="Clientes Recientes"
+        id="recentClients"
+      />
+
+    </div>
+
+  </div>
+
+</SimpleAdminLayout>
+
+<script>
+  import { API_BASE_URL } from '../../config/api';
+  
+  // Dashboard Manager
+  class DashboardManager {
+    constructor() {
+      this.apiBase = API_BASE_URL;
+      this.authToken = localStorage.getItem('auth_token') || '';
+    }
+
+    async ensureAuth() {
+      if (!this.authToken) {
+        await this.autoLogin();
+      }
+    }
+
+    async autoLogin() {
+      try {
+        const response = await fetch(`${this.apiBase}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: 'admin@liefrinkmarx.com',
+            password: 'admin123'
+          })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success && data.token) {
+          this.authToken = data.token;
+          localStorage.setItem('auth_token', this.authToken);
+          
+          // Guardar información del usuario para RBAC
+          if (data.user) {
+            localStorage.setItem('auth_user', JSON.stringify(data.user));
+            console.log('Auto-login: User data saved:', data.user);
+          }
+        }
+      } catch (err) {
+        console.error('Auto-login failed:', err);
+      }
+    }
+
+    async apiCall(endpoint) {
+      const response = await fetch(`${this.apiBase}${endpoint}`, {
+        headers: {
+          'Authorization': `Bearer ${this.authToken}`
+        }
+      });
+      
+      const data = await response.json();
+      
+      if (!response.ok) {
+        throw new Error(data.message || 'Error en la API');
+      }
+      
+      return data;
+    }
+
+    async loadDashboard() {
+      try {
+        await this.ensureAuth();
+        
+        // Detectar si es técnico
+        const userStr = localStorage.getItem('auth_user');
+        const user = userStr ? JSON.parse(userStr) : null;
+        const isTech = user && user.role === 'TECH';
+        
+        console.log('Dashboard: Usuario detectado', { role: user?.role, isTech });
+        
+        // Cargar estadísticas según el rol
+        const endpoint = isTech ? '/stats/my-stats' : '/stats/dashboard';
+        const response = await this.apiCall(endpoint);
+        
+        if (!response.success) {
+          throw new Error(response.message || 'Error al cargar estadísticas');
+        }
+        
+        if (isTech) {
+          // Vista simplificada para técnicos
+          this.updateTechKPIs(response.data);
+          this.hideChartsAndActivity();
+        } else {
+          // Vista completa para admins y supervisores
+          this.updateKPIs(response.data);
+          this.updateCharts(response.data);
+          this.updateActivity(response.data.recentActivity);
+        }
+        
+      } catch (error) {
+        console.error('Error loading dashboard:', error);
+        
+        if (window.uxUtils) {
+          window.uxUtils.handleApiError(error, 'cargar dashboard');
+        } else if (window.showErrorToast) {
+          window.showErrorToast('Error al cargar el dashboard: ' + error.message);
+        } else {
+          this.showError('Error al cargar el dashboard: ' + error.message);
+        }
+      }
+    }
+
+    updateKPIs(data) {
+      // Actualizar tarjetas de KPI
+      this.updateStatCard('clientsCard', {
+        value: data.clients.total,
+        subtitle: `${data.clients.active} activos`
+      });
+
+      this.updateStatCard('activeClientsCard', {
+        value: data.clients.active,
+        subtitle: `de ${data.clients.total} total`
+      });
+
+      this.updateStatCard('reclamosCard', {
+        value: data.reclamos.total,
+        subtitle: 'Reclamos creados'
+      });
+
+      const openReclamos = data.reclamos.pendiente + data.reclamos.en_proceso;
+      this.updateStatCard('openReclamosCard', {
+        value: openReclamos,
+        subtitle: `${data.reclamos.resuelto} resueltos`
+      });
+    }
+
+    updateTechKPIs(data) {
+      console.log('Dashboard: Actualizando KPIs para técnico', data);
+      
+      // Ocultar tarjetas de clientes
+      const clientsCard = document.getElementById('clientsCard');
+      const activeClientsCard = document.getElementById('activeClientsCard');
+      if (clientsCard) clientsCard.style.display = 'none';
+      if (activeClientsCard) activeClientsCard.style.display = 'none';
+      
+      // Actualizar tarjetas con datos del técnico
+      this.updateStatCard('reclamosCard', {
+        value: data.pendientes,
+        subtitle: 'Servicios Pendientes'
+      });
+      
+      this.updateStatCard('openReclamosCard', {
+        value: data.enProceso,
+        subtitle: 'En Proceso'
+      });
+      
+      // Cambiar títulos de las tarjetas
+      const reclamosCard = document.getElementById('reclamosCard');
+      if (reclamosCard) {
+        const titleEl = reclamosCard.querySelector('.text-sm.font-medium, .text-xs.font-medium');
+        if (titleEl) titleEl.textContent = '⏸️ Pendientes';
+      }
+      
+      const openCard = document.getElementById('openReclamosCard');
+      if (openCard) {
+        const titleEl = openCard.querySelector('.text-sm.font-medium, .text-xs.font-medium');
+        if (titleEl) titleEl.textContent = '🔄 En Proceso';
+      }
+    }
+
+    hideChartsAndActivity() {
+      console.log('Dashboard: Ocultando gráficos y actividad para técnico');
+      
+      // Ocultar gráficos
+      const chartContainers = document.querySelectorAll('[id$="Chart"]');
+      chartContainers.forEach(chart => {
+        const gridParent = chart.closest('.grid');
+        if (gridParent) gridParent.style.display = 'none';
+      });
+      
+      // Ocultar actividad
+      const activityFeeds = document.querySelectorAll('[id^="recent"]');
+      activityFeeds.forEach(feed => {
+        const gridParent = feed.closest('.grid');
+        if (gridParent) gridParent.style.display = 'none';
+      });
+    }
+
+    updateStatCard(cardId, updates) {
+      const card = document.getElementById(cardId);
+      if (!card) return;
+
+      const valueElement = card.querySelector('.text-2xl, .text-3xl');
+      const subtitleElement = card.querySelector('.text-sm.text-gray-500, .text-xs.text-gray-500');
+
+      if (valueElement && updates.value !== undefined) {
+        // Agregar animación de actualización
+        valueElement.style.transition = 'all 0.3s ease';
+        valueElement.style.opacity = '0.5';
+        
+        setTimeout(() => {
+          valueElement.textContent = updates.value;
+          valueElement.style.opacity = '1';
+        }, 150);
+      }
+
+      if (subtitleElement && updates.subtitle) {
+        subtitleElement.textContent = updates.subtitle;
+      }
+    }
+
+    updateCharts(data) {
+      // Gráfico de reclamos por estado
+      this.renderStatusChart(data.reclamos);
+      
+      // Gráfico de reclamos por tipo central
+      this.renderTypeChart(data.reclamosByType);
+    }
+
+    renderStatusChart(reclamosData) {
+      const chartContainer = document.getElementById('reclamoStatusChart');
+      if (!chartContainer) return;
+
+      const statuses = [
+        { key: 'pendiente', label: 'Pendientes', color: '#F59E0B', count: reclamosData.pendiente },
+        { key: 'en_proceso', label: 'En Proceso', color: '#3B82F6', count: reclamosData.en_proceso },
+        { key: 'resuelto', label: 'Resueltos', color: '#10B981', count: reclamosData.resuelto },
+        { key: 'cancelado', label: 'Cancelados', color: '#EF4444', count: reclamosData.cancelado }
+      ];
+
+      const total = statuses.reduce((sum, status) => sum + status.count, 0);
+
+      if (total === 0) {
+        chartContainer.innerHTML = '<div class="flex items-center justify-center h-full text-gray-500">No hay datos para mostrar</div>';
+        return;
+      }
+
+      chartContainer.innerHTML = `
+        <div class="space-y-3">
+          ${statuses.map(status => {
+            const percentage = total > 0 ? (status.count / total * 100).toFixed(1) : 0;
+            return `
+              <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                  <div class="w-4 h-4 rounded" style="background-color: ${status.color}"></div>
+                  <span class="text-sm font-medium text-gray-700">${status.label}</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                  <span class="text-sm text-gray-600">${status.count}</span>
+                  <span class="text-xs text-gray-500">(${percentage}%)</span>
+                </div>
+              </div>
+              <div class="w-full bg-gray-200 rounded-full h-2">
+                <div class="h-2 rounded-full" style="background-color: ${status.color}; width: ${percentage}%"></div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    renderTypeChart(typeData) {
+      const chartContainer = document.getElementById('reclamoTypeChart');
+      if (!chartContainer) return;
+
+      const types = [
+        { key: 'H2020', label: 'H2020', color: '#3B82F6', count: typeData.H2020 || 0 },
+        { key: 'YEASTAR', label: 'YEASTAR', color: '#10B981', count: typeData.YEASTAR || 0 },
+        { key: 'PANASONIC', label: 'PANASONIC', color: '#F59E0B', count: typeData.PANASONIC || 0 }
+      ];
+
+      const total = types.reduce((sum, type) => sum + type.count, 0);
+
+      if (total === 0) {
+        chartContainer.innerHTML = '<div class="flex items-center justify-center h-full text-gray-500">No hay datos para mostrar</div>';
+        return;
+      }
+
+      chartContainer.innerHTML = `
+        <div class="space-y-3">
+          ${types.map(type => {
+            const percentage = total > 0 ? (type.count / total * 100).toFixed(1) : 0;
+            return `
+              <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                  <div class="w-4 h-4 rounded" style="background-color: ${type.color}"></div>
+                  <span class="text-sm font-medium text-gray-700">${type.label}</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                  <span class="text-sm text-gray-600">${type.count}</span>
+                  <span class="text-xs text-gray-500">(${percentage}%)</span>
+                </div>
+              </div>
+              <div class="w-full bg-gray-200 rounded-full h-2">
+                <div class="h-2 rounded-full" style="background-color: ${type.color}; width: ${percentage}%"></div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    updateActivity(activityData) {
+      this.renderRecentReclamos(activityData.recentReclamos);
+      this.renderRecentClients(activityData.recentClients);
+    }
+
+    renderRecentReclamos(reclamos) {
+      const container = document.getElementById('recentReclamos');
+      if (!container) return;
+
+      if (reclamos.length === 0) {
+        container.innerHTML = '<div class="text-center py-8 text-gray-500">No hay reclamos recientes</div>';
+        return;
+      }
+
+      container.innerHTML = reclamos.map(reclamo => `
+        <div class="flex items-center space-x-3 p-3 hover:bg-gray-50 rounded-lg transition-colors">
+          <div class="flex-shrink-0">
+            <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+              <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+            </div>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium text-gray-900 truncate">${this.escapeHtml(reclamo.numero)}</p>
+            <p class="text-sm text-gray-500">${this.escapeHtml(reclamo.client.name)} - ${reclamo.tipoCentral}</p>
+            <p class="text-xs text-gray-400">${this.formatDate(reclamo.createdAt)}</p>
+          </div>
+          <div class="flex-shrink-0">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${this.getReclamoStatusBadgeClass(reclamo.estado)}">
+              ${this.getReclamoStatusText(reclamo.estado)}
+            </span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    renderRecentClients(clients) {
+      const container = document.getElementById('recentClients');
+      if (!container) return;
+
+      if (clients.length === 0) {
+        container.innerHTML = '<div class="text-center py-8 text-gray-500">No hay clientes recientes</div>';
+        return;
+      }
+
+      container.innerHTML = clients.map(client => `
+        <div class="flex items-center space-x-3 p-3 hover:bg-gray-50 rounded-lg transition-colors">
+          <div class="flex-shrink-0">
+            <div class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
+              <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+              </svg>
+            </div>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium text-gray-900 truncate">${this.escapeHtml(client.name)}</p>
+            <p class="text-sm text-gray-500">${client.company || this.escapeHtml(client.email)}</p>
+            <p class="text-xs text-gray-400">${this.formatDate(client.createdAt)}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Utility methods
+    escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    formatDate(dateString) {
+      return new Date(dateString).toLocaleDateString('es-ES', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    getStatusBadgeClass(status) {
+      switch (status) {
+        case 'open': return 'bg-blue-100 text-blue-800';
+        case 'in_progress': return 'bg-yellow-100 text-yellow-800';
+        case 'resolved': return 'bg-green-100 text-green-800';
+        case 'closed': return 'bg-gray-100 text-gray-800';
+        default: return 'bg-gray-100 text-gray-800';
+      }
+    }
+
+    getReclamoStatusBadgeClass(estado) {
+      switch (estado) {
+        case 'PENDIENTE': return 'bg-yellow-100 text-yellow-800';
+        case 'EN_PROCESO': return 'bg-blue-100 text-blue-800';
+        case 'RESUELTO': return 'bg-green-100 text-green-800';
+        case 'CANCELADO': return 'bg-red-100 text-red-800';
+        default: return 'bg-gray-100 text-gray-800';
+      }
+    }
+
+    getStatusText(status) {
+      switch (status) {
+        case 'open': return 'Abierto';
+        case 'in_progress': return 'En Progreso';
+        case 'resolved': return 'Resuelto';
+        case 'closed': return 'Cerrado';
+        default: return status;
+      }
+    }
+
+    getReclamoStatusText(estado) {
+      switch (estado) {
+        case 'PENDIENTE': return 'Pendiente';
+        case 'EN_PROCESO': return 'En Proceso';
+        case 'RESUELTO': return 'Resuelto';
+        case 'CANCELADO': return 'Cancelado';
+        default: return estado;
+      }
+    }
+
+    showError(message) {
+      console.error(message);
+      
+      // Usar toast si está disponible
+      if (window.showErrorToast) {
+        window.showErrorToast(message);
+      }
+    }
+
+    async refreshDashboard() {
+      const refreshBtn = document.getElementById('refreshBtn');
+      
+      // Agregar animación de rotación al ícono
+      const icon = refreshBtn?.querySelector('svg');
+      if (icon) {
+        icon.classList.add('animate-spin');
+      }
+      
+      try {
+        await this.loadDashboard();
+        
+        // Mostrar toast de éxito
+        if (window.showSuccessToast) {
+          window.showSuccessToast('Dashboard actualizado correctamente');
+        }
+      } finally {
+        // Remover animación
+        if (icon) {
+          icon.classList.remove('animate-spin');
+        }
+      }
+    }
+  }
+
+  // Initialize dashboard
+  const dashboard = new DashboardManager();
+  
+  // Make it globally available
+  window.dashboard = dashboard;
+  
+  // Load dashboard when DOM is ready
+  document.addEventListener('DOMContentLoaded', async () => {
+    // Apply RBAC first with a small delay to ensure everything is loaded
+    setTimeout(async () => {
+      await applyDashboardRBAC();
+    }, 100);
+    
+    // Setup refresh button
+    const refreshBtn = document.getElementById('refreshBtn');
+    if (refreshBtn) {
+      refreshBtn.addEventListener('click', () => {
+        dashboard.refreshDashboard();
+      });
+    }
+    
+    // Then load dashboard
+    dashboard.loadDashboard();
+  });
+
+  // Refresh dashboard every 5 minutes
+  setInterval(() => {
+    dashboard.loadDashboard();
+  }, 5 * 60 * 1000);
+
+  async function applyDashboardRBAC() {
+    try {
+      // Import RBAC module
+      const { hasRole, getCurrentUser } = await import('../../lib/rbac.js');
+      
+      const user = getCurrentUser();
+      console.log('Dashboard RBAC - Usuario actual:', user);
+      
+      if (!user) {
+        console.log('Dashboard RBAC - No hay usuario, permitiendo acceso temporal');
+        return; // Permitir acceso temporal si no hay usuario
+      }
+      
+      // Dashboard es accesible a ADMIN, SUPERVISOR_TECNICO y TECH
+      if (!hasRole('ADMIN') && !hasRole('SUPERVISOR_TECNICO') && !hasRole('TECH')) {
+        console.log('Dashboard RBAC - Usuario sin permisos:', user.role);
+        // Hide the entire page content for clients
+        document.body.innerHTML = `
+          <div class="min-h-screen flex items-center justify-center bg-gray-50">
+            <div class="text-center">
+              <h1 class="text-2xl font-bold text-gray-900 mb-4">Acceso Denegado</h1>
+              <p class="text-gray-600 mb-6">No tienes permisos para acceder al dashboard.</p>
+              <p class="text-sm text-gray-500 mb-6">Tu rol actual: ${user.role}</p>
+              <a href="/admin/my-tickets" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors">
+                Ver Mis Tickets
+              </a>
+            </div>
+          </div>
+        `;
+        return;
+      }
+      
+      // Ocultar tarjetas de clientes para técnicos
+      if (hasRole('TECH')) {
+        const adminSupervisorElements = document.querySelectorAll('.admin-supervisor-only');
+        adminSupervisorElements.forEach(el => {
+          el.style.display = 'none';
+        });
+        console.log('Dashboard: Tarjetas de clientes ocultas para técnico');
+      }
+      
+      console.log('Dashboard: RBAC aplicado correctamente para rol:', user.role);
+    } catch (error) {
+      console.error('Dashboard: Error aplicando RBAC:', error);
+      // Continue without RBAC if there's an error
+    }
+  }
+</script>

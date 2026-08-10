@@ -1,0 +1,776 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+
+<AdminLayout title="Mantenimientos">
+  <!-- Header con botones principales -->
+  <div class="flex justify-between items-center mb-6">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">Mantenimientos</h1>
+      <p class="text-gray-600">Gestión de mantenimientos programados</p>
+    </div>
+    <div class="flex space-x-3">
+      <button id="btn-generate-monthly" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+        </svg>
+        <span>Generar Mes</span>
+      </button>
+      <button id="btn-create" class="bg-green-600 hover:bg-green-700 text-whie px-4 py-2 rounded-lg flex items-center space-x-2">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+        </svg>
+        <span>Nuevo</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Filtros -->
+  <div class="bg-white p-4 rounded-lg shadow mb-6">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Cliente</label>
+        <select id="filter-client" class="w-full border border-gray-300 rounded-md px-3 py-2">
+          <option value="">Todos los clientes</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Técnico</label>
+        <select id="filter-technician" class="w-full border border-gray-300 rounded-md px-3 py-2">
+          <option value="">Todos los técnicos</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Estado</label>
+        <select id="filter-status" class="w-full border border-gray-300 rounded-md px-3 py-2">
+          <option value="">Todos los estados</option>
+          <option value="PENDIENTE">Pendiente</option>
+          <option value="REALIZADO">Realizado</option>
+          <option value="CANCELADO">Cancelado</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Mes</label>
+        <input type="month" id="filter-month" class="w-full border border-gray-300 rounded-md px-3 py-2">
+      </div>
+    </div>
+    <div class="mt-4 flex space-x-2">
+      <button id="btn-apply-filters" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md">
+        Aplicar Filtros
+      </button>
+      <button id="btn-clear-filters" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-md">
+        Limpiar
+      </button>
+    </div>
+  </div>
+
+  <!-- Estadísticas -->
+  <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
+    <div class="bg-white p-4 rounded-lg shadow">
+      <div class="text-2xl font-bold text-blue-600" id="stat-total">0</div>
+      <div class="text-sm text-gray-600">Total</div>
+    </div>
+    <div class="bg-white p-4 rounded-lg shadow">
+      <div class="text-2xl font-bold text-yellow-600" id="stat-pending">0</div>
+      <div class="text-sm text-gray-600">Pendientes</div>
+    </div>
+    <div class="bg-white p-4 rounded-lg shadow">
+      <div class="text-2xl font-bold text-green-600" id="stat-completed">0</div>
+      <div class="text-sm text-gray-600">Realizados</div>
+    </div>
+    <div class="bg-white p-4 rounded-lg shadow">
+      <div class="text-2xl font-bold text-red-600" id="stat-cancelled">0</div>
+      <div class="text-sm text-gray-600">Cancelados</div>
+    </div>
+    <div class="bg-white p-4 rounded-lg shadow">
+      <div class="text-2xl font-bold text-orange-600" id="stat-overdue">0</div>
+      <div class="text-sm text-gray-600">Vencidos</div>
+    </div>
+  </div>
+
+  <!-- Tabla de mantenimientos -->
+  <div class="bg-white rounded-lg shadow overflow-hidden">
+    <div class="px-6 py-4 border-b border-gray-200">
+      <h3 class="text-lg font-medium text-gray-900">Lista de Mantenimientos</h3>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+          <tr>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Cliente</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Mes</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fecha Programada</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Técnico</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Estado</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="maintenances-table" class="bg-white divide-y divide-gray-200">
+          <!-- Los datos se cargarán aquí -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Modal para crear/editar mantenimiento -->
+  <div id="maintenance-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden">
+    <div class="flex items-center justify-center min-h-screen">
+      <div class="bg-white rounded-lg p-6 w-full max-w-2xl">
+        <h3 id="modal-title" class="text-lg font-medium text-gray-900 mb-4">Nuevo Mantenimiento</h3>
+        <form id="maintenance-form">
+          <input type="hidden" id="maintenance-id">
+          
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Cliente *</label>
+              <select id="maintenance-client" class="w-full border border-gray-300 rounded-md px-3 py-2" required>
+                <option value="">Seleccionar cliente</option>
+              </select>
+            </div>
+            
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Técnico Asignado</label>
+              <select id="maintenance-technician" class="w-full border border-gray-300 rounded-md px-3 py-2">
+                <option value="">Sin asignar</option>
+              </select>
+            </div>
+            
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Mes *</label>
+              <input type="month" id="maintenance-month" class="w-full border border-gray-300 rounded-md px-3 py-2" required>
+            </div>
+            
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Fecha Programada</label>
+              <input type="date" id="maintenance-date" class="w-full border border-gray-300 rounded-md px-3 py-2">
+            </div>
+            
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Estado</label>
+              <select id="maintenance-status" class="w-full border border-gray-300 rounded-md px-3 py-2">
+                <option value="PENDIENTE">Pendiente</option>
+                <option value="REALIZADO">Realizado</option>
+                <option value="CANCELADO">Cancelado</option>
+              </select>
+            </div>
+            
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Fecha Realizada</label>
+              <input type="date" id="maintenance-completed-date" class="w-full border border-gray-300 rounded-md px-3 py-2">
+            </div>
+          </div>
+          
+          <div class="mb-4">
+            <label class="block text-sm font-medium text-gray-700 mb-2">Descripción del Trabajo</label>
+            <textarea id="maintenance-description" rows="3" class="w-full border border-gray-300 rounded-md px-3 py-2" placeholder="Descripción del trabajo realizado..."></textarea>
+          </div>
+          
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Número de Remito</label>
+              <input type="text" id="maintenance-remito" class="w-full border border-gray-300 rounded-md px-3 py-2" placeholder="Ej: REM-001">
+            </div>
+            
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Observaciones</label>
+              <input type="text" id="maintenance-observations" class="w-full border border-gray-300 rounded-md px-3 py-2" placeholder="Observaciones adicionales">
+            </div>
+          </div>
+          
+          <div class="flex justify-end space-x-3">
+            <button type="button" id="btn-cancel-maintenance" class="px-4 py-2 text-gray-700 bg-gray-200 rounded-md hover:bg-gray-300">
+              Cancelar
+            </button>
+            <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
+              Guardar
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal para generar mantenimientos mensuales -->
+  <div id="generate-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden">
+    <div class="flex items-center justify-center min-h-screen">
+      <div class="bg-white rounded-lg p-6 w-full max-w-md">
+        <h3 class="text-lg font-medium text-gray-900 mb-4">Generar Mantenimientos Mensuales</h3>
+        <form id="generate-form">
+          <div class="mb-4">
+            <label class="block text-sm font-medium text-gray-700 mb-2">Mes</label>
+            <input type="month" id="generate-month" class="w-full border border-gray-300 rounded-md px-3 py-2" required>
+          </div>
+          <div class="flex justify-end space-x-3">
+            <button type="button" id="btn-cancel-generate" class="px-4 py-2 text-gray-700 bg-gray-200 rounded-md hover:bg-gray-300">
+              Cancelar
+            </button>
+            <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
+              Generar
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mensajes de estado -->
+  <div id="message-container" class="fixed top-4 right-4 z-50"></div>
+
+</AdminLayout>
+
+<script>
+  import { API_BASE_URL } from '../../config/api';
+  
+  // Variables globales
+  let maintenances = [];
+  let clients = [];
+  let technicians = [];
+  let currentFilters = {};
+  let isEditing = false;
+
+  // Función para mostrar mensajes
+  function showMessage(message, type = 'info') {
+    const container = document.getElementById('message-container');
+    const messageDiv = document.createElement('div');
+    
+    const bgColor = type === 'success' ? 'bg-green-500' : 
+                   type === 'error' ? 'bg-red-500' : 
+                   type === 'warning' ? 'bg-yellow-500' : 'bg-blue-500';
+    
+    messageDiv.className = `${bgColor} text-white px-6 py-3 rounded-lg shadow-lg mb-2`;
+    messageDiv.textContent = message;
+    
+    container.appendChild(messageDiv);
+    
+    setTimeout(() => {
+      messageDiv.remove();
+    }, 5000);
+  }
+
+  // Cargar datos iniciales
+  async function loadInitialData() {
+    try {
+      // Cargar clientes
+      const clientsResponse = await fetch(`${API_BASE_URL}/clients`, {
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('auth_token')}`
+        }
+      });
+      
+      if (clientsResponse.ok) {
+        const clientsData = await clientsResponse.json();
+        clients = clientsData.data || [];
+        populateClientSelects();
+      }
+
+      // Cargar técnicos
+      const usersResponse = await fetch(`${API_BASE_URL}/users`, {
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('auth_token')}`
+        }
+      });
+      
+      if (usersResponse.ok) {
+        const usersData = await usersResponse.json();
+        const allUsers = usersData.data || [];
+        technicians = allUsers.filter(user => user.role === 'TECH' || user.role === 'SUPERVISOR_TECNICO');
+        populateTechnicianSelects();
+      }
+
+      // Cargar mantenimientos
+      await loadMaintenances();
+      await loadStats();
+      
+    } catch (error) {
+      console.error('Error cargando datos iniciales:', error);
+      if (window.showErrorToast) {
+        window.showErrorToast('Error al cargar datos iniciales');
+      }
+    }
+  }
+
+  // Poblar selects de clientes
+  function populateClientSelects() {
+    const filterSelect = document.getElementById('filter-client');
+    const modalSelect = document.getElementById('maintenance-client');
+    
+    // Limpiar opciones existentes (excepto la primera)
+    [filterSelect, modalSelect].forEach(select => {
+      while (select.children.length > 1) {
+        select.removeChild(select.lastChild);
+      }
+    });
+    
+    clients.forEach(client => {
+      const option1 = document.createElement('option');
+      option1.value = client.id;
+      option1.textContent = `${client.name} - ${client.company || 'Sin empresa'}`;
+      filterSelect.appendChild(option1);
+      
+      const option2 = document.createElement('option');
+      option2.value = client.id;
+      option2.textContent = `${client.name} - ${client.company || 'Sin empresa'}`;
+      modalSelect.appendChild(option2);
+    });
+  }
+
+  // Poblar selects de técnicos
+  function populateTechnicianSelects() {
+    const filterSelect = document.getElementById('filter-technician');
+    const modalSelect = document.getElementById('maintenance-technician');
+    
+    // Limpiar opciones existentes (excepto la primera)
+    [filterSelect, modalSelect].forEach(select => {
+      while (select.children.length > 1) {
+        select.removeChild(select.lastChild);
+      }
+    });
+    
+    technicians.forEach(tech => {
+      const option1 = document.createElement('option');
+      option1.value = tech.id;
+      option1.textContent = `${tech.name} (${tech.numeroTecnico || 'Sin número'})`;
+      filterSelect.appendChild(option1);
+      
+      const option2 = document.createElement('option');
+      option2.value = tech.id;
+      option2.textContent = `${tech.name} (${tech.numeroTecnico || 'Sin número'})`;
+      modalSelect.appendChild(option2);
+    });
+  }
+
+  // Cargar mantenimientos
+  async function loadMaintenances() {
+    try {
+      const params = new URLSearchParams(currentFilters);
+      const response = await fetch(`${API_BASE_URL}/mantenimientos?${params}`, {
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('auth_token')}`
+        }
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        maintenances = data.data || [];
+        renderMaintenancesTable();
+      } else {
+        throw new Error('Error al cargar mantenimientos');
+      }
+    } catch (error) {
+      console.error('Error cargando mantenimientos:', error);
+      if (window.showErrorToast) {
+        window.showErrorToast('Error al cargar mantenimientos');
+      }
+    }
+  }
+
+  // Cargar estadísticas
+  async function loadStats() {
+    try {
+      const params = new URLSearchParams(currentFilters);
+      const response = await fetch(`${API_BASE_URL}/mantenimientos/stats/summary?${params}`, {
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('auth_token')}`
+        }
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        const stats = data.data;
+        
+        document.getElementById('stat-total').textContent = stats.total;
+        document.getElementById('stat-pending').textContent = stats.pendientes;
+        document.getElementById('stat-completed').textContent = stats.realizados;
+        document.getElementById('stat-cancelled').textContent = stats.cancelados;
+        document.getElementById('stat-overdue').textContent = stats.vencidos;
+      }
+    } catch (error) {
+      console.error('Error cargando estadísticas:', error);
+    }
+  }
+
+  // Renderizar tabla de mantenimientos
+  function renderMaintenancesTable() {
+    const tbody = document.getElementById('maintenances-table');
+    tbody.innerHTML = '';
+    
+    if (maintenances.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="6" class="px-6 py-4 text-center text-gray-500">
+            No hay mantenimientos para mostrar
+          </td>
+        </tr>
+      `;
+      return;
+    }
+    
+    maintenances.forEach(maintenance => {
+      const row = document.createElement('tr');
+      row.className = 'hover:bg-gray-50';
+      
+      const statusColor = maintenance.estado === 'PENDIENTE' ? 'bg-yellow-100 text-yellow-800' :
+                         maintenance.estado === 'REALIZADO' ? 'bg-green-100 text-green-800' :
+                         'bg-red-100 text-red-800';
+      
+      const fechaProgramada = maintenance.fechaProgramada ? 
+        new Date(maintenance.fechaProgramada).toLocaleDateString() : 'No programada';
+      
+      row.innerHTML = `
+        <td class="px-6 py-4 whitespace-nowrap">
+          <div class="text-sm font-medium text-gray-900">${maintenance.client?.name || 'Cliente no encontrado'}</div>
+          <div class="text-sm text-gray-500">${maintenance.client?.company || ''}</div>
+        </td>
+        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${maintenance.mes}</td>
+        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${fechaProgramada}</td>
+        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+          ${maintenance.assignedTechnician?.name || 'Sin asignar'}
+        </td>
+        <td class="px-6 py-4 whitespace-nowrap">
+          <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full ${statusColor}">
+            ${maintenance.estado}
+          </span>
+        </td>
+        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+          <button onclick="editMaintenance('${maintenance.id}')" class="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-md text-blue-700 bg-blue-100 hover:bg-blue-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-150 mr-3">
+            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>Editar
+          </button>
+          <button onclick="deleteMaintenance('${maintenance.id}')" class="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-md text-red-700 bg-red-100 hover:bg-red-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors duration-150">
+            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>Eliminar
+          </button>
+        </td>
+      `;
+      
+      tbody.appendChild(row);
+    });
+  }
+
+  // FUNCIONES GLOBALES PARA LOS BOTONES
+  window.editMaintenance = function(id) {
+    console.log('Edit maintenance:', id);
+    
+    isEditing = true;
+    const maintenance = maintenances.find(m => m.id === id);
+    
+    if (!maintenance) {
+      showMessage('Mantenimiento no encontrado', 'error');
+      return;
+    }
+    
+    const modal = document.getElementById('maintenance-modal');
+    const modalTitle = document.getElementById('modal-title');
+    
+    modalTitle.textContent = 'Editar Mantenimiento';
+    
+    // Llenar el formulario con los datos existentes
+    document.getElementById('maintenance-id').value = maintenance.id;
+    document.getElementById('maintenance-client').value = maintenance.clientId;
+    document.getElementById('maintenance-technician').value = maintenance.tecnicoAsignado || '';
+    document.getElementById('maintenance-month').value = maintenance.mes;
+    document.getElementById('maintenance-status').value = maintenance.estado;
+    document.getElementById('maintenance-description').value = maintenance.descripcionTrabajo || '';
+    document.getElementById('maintenance-remito').value = maintenance.numeroRemito || '';
+    document.getElementById('maintenance-observations').value = maintenance.observaciones || '';
+    
+    if (maintenance.fechaProgramada) {
+      document.getElementById('maintenance-date').value = new Date(maintenance.fechaProgramada).toISOString().split('T')[0];
+    }
+    
+    if (maintenance.fechaRealizada) {
+      document.getElementById('maintenance-completed-date').value = new Date(maintenance.fechaRealizada).toISOString().split('T')[0];
+    }
+    
+    modal.classList.remove('hidden');
+  };
+
+  window.deleteMaintenance = async function(id) {
+    console.log('Delete maintenance:', id);
+    
+    const maintenance = maintenances.find(m => m.id === id);
+    if (!maintenance) {
+      if (window.showErrorToast) {
+        window.showErrorToast('Mantenimiento no encontrado');
+      }
+      return;
+    }
+    
+    const clientName = maintenance.client?.name || 'Cliente desconocido';
+    
+    // Usar el nuevo diálogo de confirmación elegante
+    const confirmed = await window.uxUtils.confirmDangerousAction({
+      title: '¿Eliminar mantenimiento?',
+      message: `Se eliminará permanentemente el mantenimiento de ${clientName} (${maintenance.mes}). Esta acción no se puede deshacer.`,
+      confirmText: 'Eliminar',
+      type: 'danger'
+    });
+
+    if (!confirmed) {
+      return;
+    }
+    
+    try {
+      // Usar withLoading para manejar el estado de carga
+      await window.uxUtils.withLoading(
+        async () => {
+          const response = await fetch(`${API_BASE_URL}/mantenimientos/${id}`, {
+            method: 'DELETE',
+            headers: {
+              'Authorization': `Bearer ${localStorage.getItem('auth_token')}`
+            }
+          });
+          
+          if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.message || 'Error al eliminar mantenimiento');
+          }
+          
+          await loadMaintenances();
+          await loadStats();
+        },
+        {
+          showGlobal: true,
+          successMessage: `Mantenimiento de ${clientName} eliminado correctamente`,
+          errorMessage: 'Error eliminando mantenimiento'
+        }
+      );
+    } catch (error) {
+      console.error('Error eliminando mantenimiento:', error);
+      window.uxUtils.handleApiError(error, 'eliminar mantenimiento');
+    }
+  };
+
+  // Abrir modal para crear mantenimiento
+  function openMaintenanceModal() {
+    isEditing = false;
+    const modal = document.getElementById('maintenance-modal');
+    const modalTitle = document.getElementById('modal-title');
+    const form = document.getElementById('maintenance-form');
+    
+    modalTitle.textContent = 'Nuevo Mantenimiento';
+    form.reset();
+    document.getElementById('maintenance-id').value = '';
+    
+    // Establecer mes por defecto
+    const currentMonth = new Date().toISOString().slice(0, 7);
+    document.getElementById('maintenance-month').value = currentMonth;
+    
+    modal.classList.remove('hidden');
+  }
+
+  // Cerrar modal de mantenimiento
+  function closeMaintenanceModal() {
+    document.getElementById('maintenance-modal').classList.add('hidden');
+  }
+
+  // Manejar envío del formulario de mantenimiento
+  async function handleMaintenanceSubmit(e) {
+    e.preventDefault();
+    
+    try {
+      const maintenanceData = {};
+      
+      // Recopilar datos del formulario
+      maintenanceData.clientId = document.getElementById('maintenance-client').value;
+      maintenanceData.mes = document.getElementById('maintenance-month').value;
+      maintenanceData.estado = document.getElementById('maintenance-status').value;
+      
+      const technicianId = document.getElementById('maintenance-technician').value;
+      if (technicianId) {
+        maintenanceData.tecnicoAsignado = technicianId;
+      }
+      
+      const fechaProgramada = document.getElementById('maintenance-date').value;
+      if (fechaProgramada) {
+        maintenanceData.fechaProgramada = new Date(fechaProgramada).toISOString();
+      }
+      
+      const fechaRealizada = document.getElementById('maintenance-completed-date').value;
+      if (fechaRealizada) {
+        maintenanceData.fechaRealizada = new Date(fechaRealizada).toISOString();
+      }
+      
+      const descripcion = document.getElementById('maintenance-description').value;
+      if (descripcion) {
+        maintenanceData.descripcionTrabajo = descripcion;
+      }
+      
+      const remito = document.getElementById('maintenance-remito').value;
+      if (remito) {
+        maintenanceData.numeroRemito = remito;
+      }
+      
+      const observaciones = document.getElementById('maintenance-observations').value;
+      if (observaciones) {
+        maintenanceData.observaciones = observaciones;
+      }
+      
+      const maintenanceId = document.getElementById('maintenance-id').value;
+      const url = isEditing ? `${API_BASE_URL}/mantenimientos/${maintenanceId}` : `${API_BASE_URL}/mantenimientos`;
+      const method = isEditing ? 'PUT' : 'POST';
+      
+      const response = await fetch(url, {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('auth_token')}`
+        },
+        body: JSON.stringify(maintenanceData)
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        // Usar toast notification
+        if (window.showSuccessToast) {
+          window.showSuccessToast(data.message || (isEditing ? 'Mantenimiento actualizado correctamente' : 'Mantenimiento creado correctamente'));
+        }
+        closeMaintenanceModal();
+        await loadMaintenances();
+        await loadStats();
+      } else {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Error al guardar mantenimiento');
+      }
+      
+    } catch (error) {
+      console.error('Error guardando mantenimiento:', error);
+      if (window.showErrorToast) {
+        window.showErrorToast('Error al guardar mantenimiento: ' + error.message);
+      }
+    }
+  }
+
+  // Abrir modal de generar
+  function openGenerateModal() {
+    const modal = document.getElementById('generate-modal');
+    const monthInput = document.getElementById('generate-month');
+    
+    // Establecer el próximo mes como valor por defecto
+    const nextMonth = new Date();
+    nextMonth.setMonth(nextMonth.getMonth() + 1);
+    monthInput.value = nextMonth.toISOString().slice(0, 7);
+    
+    modal.classList.remove('hidden');
+  }
+
+  // Cerrar modal de generar
+  function closeGenerateModal() {
+    document.getElementById('generate-modal').classList.add('hidden');
+  }
+
+  // Manejar envío del formulario de generar
+  async function handleGenerateSubmit(e) {
+    e.preventDefault();
+    
+    try {
+      const mes = document.getElementById('generate-month').value;
+      
+      console.log(`🔄 Generando mantenimientos para ${mes}...`);
+      
+      const response = await fetch(`${API_BASE_URL}/mantenimientos/generate-monthly`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('auth_token')}`
+        },
+        body: JSON.stringify({ mes })
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        const results = data.data;
+        
+        // Usar toast notification
+        if (window.showSuccessToast) {
+          window.showSuccessToast(
+            `Generación completada: ${results.created} creados, ${results.skipped} omitidos${results.errors.length > 0 ? `, ${results.errors.length} errores` : ''}`
+          );
+        }
+        
+        if (results.errors.length > 0 && window.showWarningToast) {
+          window.showWarningToast(`Se encontraron ${results.errors.length} errores durante la generación`);
+        }
+        
+        console.log('✅ Generación completada:', results);
+        closeGenerateModal();
+        await loadMaintenances();
+        await loadStats();
+      } else {
+        const errorText = await response.text();
+        throw new Error(`Error ${response.status}: ${errorText}`);
+      }
+      
+    } catch (error) {
+      console.error('❌ Error generando mantenimientos:', error);
+      if (window.showErrorToast) {
+        window.showErrorToast('Error generando mantenimientos: ' + error.message);
+      }
+    }
+  }
+
+  // Aplicar filtros
+  function applyFilters() {
+    currentFilters = {};
+    
+    const clientId = document.getElementById('filter-client').value;
+    const technicianId = document.getElementById('filter-technician').value;
+    const status = document.getElementById('filter-status').value;
+    const month = document.getElementById('filter-month').value;
+    
+    if (clientId) currentFilters.clientId = clientId;
+    if (technicianId) currentFilters.tecnicoAsignado = technicianId;
+    if (status) currentFilters.estado = status;
+    if (month) currentFilters.mes = month;
+    
+    loadMaintenances();
+    loadStats();
+  }
+
+  // Limpiar filtros
+  function clearFilters() {
+    document.getElementById('filter-client').value = '';
+    document.getElementById('filter-technician').value = '';
+    document.getElementById('filter-status').value = '';
+    document.getElementById('filter-month').value = '';
+    
+    currentFilters = {};
+    loadMaintenances();
+    loadStats();
+  }
+  
+
+  // Event listeners
+  document.addEventListener('DOMContentLoaded', function() {
+    // Cargar datos iniciales
+    loadInitialData();
+    
+    // Botones principales
+    document.getElementById('btn-create').addEventListener('click', () => openMaintenanceModal());
+    document.getElementById('btn-generate-monthly').addEventListener('click', () => openGenerateModal());
+    
+    // Filtros
+    document.getElementById('btn-apply-filters').addEventListener('click', applyFilters);
+    document.getElementById('btn-clear-filters').addEventListener('click', clearFilters);
+    
+    // Modal de mantenimiento
+    document.getElementById('btn-cancel-maintenance').addEventListener('click', closeMaintenanceModal);
+    document.getElementById('maintenance-form').addEventListener('submit', handleMaintenanceSubmit);
+    
+    // Modal de generar
+    document.getElementById('btn-cancel-generate').addEventListener('click', closeGenerateModal);
+    document.getElementById('generate-form').addEventListener('submit', handleGenerateSubmit);
+    
+    // Cerrar modales al hacer clic fuera
+    document.getElementById('maintenance-modal').addEventListener('click', function(e) {
+      if (e.target === this) {
+        closeMaintenanceModal();
+      }
+    });
+    
+    document.getElementById('generate-modal').addEventListener('click', function(e) {
+      if (e.target === this) {
+        closeGenerateModal();
+      }
+    });
+  });
+</script>
+</AdminLayout>

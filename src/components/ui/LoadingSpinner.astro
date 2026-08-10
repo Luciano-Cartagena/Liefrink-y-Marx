@@ -1,0 +1,53 @@
+---
+export interface Props {
+  size?: 'sm' | 'md' | 'lg';
+  text?: string;
+  overlay?: boolean;
+}
+
+const { size = 'md', text, overlay = false } = Astro.props;
+
+const sizeClasses = {
+  sm: 'w-4 h-4',
+  md: 'w-8 h-8', 
+  lg: 'w-12 h-12'
+};
+
+const textSizeClasses = {
+  sm: 'text-sm',
+  md: 'text-base',
+  lg: 'text-lg'
+};
+---
+
+<div class={`loading-spinner ${overlay ? 'loading-overlay' : ''}`}>
+  <div class="flex flex-col items-center justify-center space-y-2">
+    <div class={`animate-spin rounded-full border-2 border-gray-300 border-t-blue-600 ${sizeClasses[size]}`}></div>
+    {text && (
+      <p class={`text-gray-600 ${textSizeClasses[size]}`}>{text}</p>
+    )}
+  </div>
+</div>
+
+<style>
+  .loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(2px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+  }
+  
+  .loading-spinner:not(.loading-overlay) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+</style>

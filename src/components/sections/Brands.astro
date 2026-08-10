@@ -1,0 +1,97 @@
+---
+import Section from '../ui/Section.astro';
+import Container from '../ui/Container.astro';
+import { brands } from '../../data/brands';
+
+// Agrupar marcas por categoría para mostrar variedad
+const featuredBrands = brands.slice(0, 8); // Mostrar las primeras 8
+---
+
+<Section id="marcas" background="white" padding="lg">
+  <Container>
+    
+    <!-- Título y descripción -->
+    <div class="text-center mb-12">
+      <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+        Marcas y Partners Tecnológicos
+      </h2>
+      <p class="text-lg text-gray-600 max-w-2xl mx-auto mb-6">
+        Trabajamos con las marcas líderes del sector tecnológico para ofrecerte 
+        las mejores soluciones y garantizar la máxima calidad en cada proyecto.
+      </p>
+      <div class="inline-flex items-center gap-2 bg-blue-100 text-blue-800 px-4 py-2 rounded-full text-sm font-medium">
+        <span class="w-2 h-2 bg-blue-500 rounded-full"></span>
+        Partners certificados y autorizados
+      </div>
+    </div>
+
+    <!-- Grid de logos -->
+    <div class="mb-12">
+      <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-4 gap-8 items-center">
+        {featuredBrands.map((brand) => (
+          <div class="group flex items-center justify-center p-6 bg-white rounded-lg border border-gray-100 hover:border-gray-200 hover:shadow-md transition-all duration-300">
+            
+            <!-- Logo -->
+            <div class="w-full h-16 flex items-center justify-center">
+              <img 
+                src={brand.logo} 
+                alt={`Logo de ${brand.name}`}
+                class="max-w-full max-h-full object-contain filter grayscale group-hover:grayscale-0 transition-all duration-300 opacity-70 group-hover:opacity-100"
+                loading="lazy"
+              />
+            </div>
+
+            <!-- Tooltip con descripción (solo desktop) -->
+            <div class="hidden lg:block absolute z-10 invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-all duration-300 bg-gray-900 text-white text-xs rounded-lg py-2 px-3 -mt-16 whitespace-nowrap">
+              {brand.description}
+              <div class="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-gray-900"></div>
+            </div>
+
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <!-- Estadísticas y confianza -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+      
+      <div class="p-6 bg-gray-50 rounded-lg">
+        <div class="text-2xl font-bold text-blue-600 mb-2">12+</div>
+        <div class="text-gray-600 text-sm">Marcas Partners</div>
+      </div>
+
+      <div class="p-6 bg-gray-50 rounded-lg">
+        <div class="text-2xl font-bold text-blue-600 mb-2">100%</div>
+        <div class="text-gray-600 text-sm">Productos Originales</div>
+      </div>
+
+      <div class="p-6 bg-gray-50 rounded-lg">
+        <div class="text-2xl font-bold text-blue-600 mb-2">24/7</div>
+        <div class="text-gray-600 text-sm">Soporte Técnico</div>
+      </div>
+
+    </div>
+
+    <!-- Texto adicional de confianza -->
+    <div class="text-center mt-12">
+      <p class="text-gray-600 max-w-3xl mx-auto">
+        Nuestras alianzas estratégicas con fabricantes líderes nos permiten ofrecer 
+        <strong>precios competitivos</strong>, <strong>garantías extendidas</strong> y 
+        <strong>soporte técnico especializado</strong> para cada una de las marcas que representamos.
+      </p>
+    </div>
+
+  </Container>
+</Section>
+
+<style>
+  /* Asegurar que los tooltips funcionen correctamente */
+  .group {
+    position: relative;
+  }
+  
+  /* Animación suave para el efecto grayscale */
+  .group img {
+    transition: filter 0.3s ease, opacity 0.3s ease;
+  }
+</style>

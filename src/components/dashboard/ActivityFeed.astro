@@ -1,0 +1,37 @@
+---
+// Componente para mostrar actividad reciente
+interface Props {
+  title: string;
+  id: string;
+}
+
+const { title, id } = Astro.props;
+---
+
+<div class="bg-white rounded-lg shadow p-6 border border-gray-200">
+  <h3 class="text-lg font-medium text-gray-900 mb-4">{title}</h3>
+  
+  <div id={id} class="space-y-4">
+    <!-- Loading state -->
+    <div class="animate-pulse space-y-3">
+      {[1, 2, 3].map(() => (
+        <div class="flex items-center space-x-3">
+          <div class="w-8 h-8 bg-gray-200 rounded-full"></div>
+          <div class="flex-1 space-y-2">
+            <div class="h-4 bg-gray-200 rounded w-3/4"></div>
+            <div class="h-3 bg-gray-200 rounded w-1/2"></div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+  
+  <!-- Empty state (hidden by default) -->
+  <div id={`${id}Empty`} class="hidden text-center py-8">
+    <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+    </svg>
+    <h3 class="mt-2 text-sm font-medium text-gray-900">Sin actividad reciente</h3>
+    <p class="mt-1 text-sm text-gray-500">No hay actividad para mostrar en este momento.</p>
+  </div>
+</div>

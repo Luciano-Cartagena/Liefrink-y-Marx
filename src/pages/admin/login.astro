@@ -1,0 +1,251 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Container from '../../components/ui/Container.astro';
+import Button from '../../components/ui/Button.astro';
+import Form from '../../components/ui/Form.astro';
+
+// TODO: Verificar si ya está autenticado (client-side)
+---
+
+<Layout 
+  title="Iniciar Sesión - Admin"
+  description="Acceso al panel de administración"
+  type="admin"
+>
+  <div class="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+    
+    <!-- Header -->
+    <div class="sm:mx-auto sm:w-full sm:max-w-md">
+      <img 
+        class="mx-auto h-16 w-auto" 
+        src="/assets/logo.png" 
+        alt="Liefrink y Marx"
+      />
+      <h2 class="mt-6 text-center text-3xl font-bold text-gray-900">
+        Panel de Administración
+      </h2>
+      <p class="mt-2 text-center text-sm text-gray-600">
+        Ingresa tus credenciales para acceder
+      </p>
+    </div>
+
+    <!-- Login Form -->
+    <div class="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
+      <div class="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10">
+        
+        <!-- Error Message -->
+        <div id="error-message" class="hidden mb-4 p-4 bg-red-50 border border-red-200 rounded-md">
+          <div class="flex">
+            <div class="flex-shrink-0">
+              <svg class="h-5 w-5 text-red-400" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+              </svg>
+            </div>
+            <div class="ml-3">
+              <p id="error-text" class="text-sm text-red-800"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loading-message" class="hidden mb-4 p-4 bg-blue-50 border border-blue-200 rounded-md">
+          <div class="flex items-center">
+            <div class="flex-shrink-0">
+              <svg class="animate-spin h-5 w-5 text-blue-600" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+            </div>
+            <div class="ml-3">
+              <p class="text-sm text-blue-800">Iniciando sesión...</p>
+            </div>
+          </div>
+        </div>
+        
+        <form id="login-form" class="space-y-6">
+          
+          <Form 
+            type="email"
+            name="email"
+            label="Email"
+            placeholder="admin@liefrinkmarx.com"
+            required={true}
+          />
+          
+          <Form 
+            type="password"
+            name="password"
+            label="Contraseña"
+            placeholder="••••••••"
+            required={true}
+          />
+
+          <div class="flex items-center justify-between">
+            <div class="flex items-center">
+              <input 
+                id="remember-me" 
+                name="remember-me" 
+                type="checkbox" 
+                class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+              />
+              <label for="remember-me" class="ml-2 block text-sm text-gray-900">
+                Recordarme
+              </label>
+            </div>
+
+            <div class="text-sm">
+              <a href="/admin/forgot-password" class="font-medium text-blue-600 hover:text-blue-500">
+                ¿Olvidaste tu contraseña?
+              </a>
+            </div>
+          </div>
+
+          <Button 
+            type="submit" 
+            variant="primary" 
+            size="lg" 
+            class="w-full"
+          >
+            Iniciar Sesión
+          </Button>
+
+        </form>
+
+        <!-- Demo Credentials -->
+        <div class="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-md">
+          <div class="flex">
+            <div class="flex-shrink-0">
+              <svg class="h-5 w-5 text-blue-400" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+              </svg>
+            </div>
+            <div class="ml-3">
+              <h3 class="text-sm font-medium text-blue-800">
+                Credenciales de Desarrollo
+              </h3>
+              <div class="mt-2 text-sm text-blue-700">
+                <p><strong>Email:</strong> admin@liefrinkmarx.com</p>
+                <p><strong>Password:</strong> admin123</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</Layout>
+
+<script is:inline>
+  // API client inline para evitar problemas de import
+  class LoginAPI {
+    async login(credentials) {
+      const response = await fetch('http://localhost:3000/auth/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(credentials),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || `HTTP ${response.status}`);
+      }
+
+      // Guardar token si el login es exitoso
+      if (data.success && data.token) {
+        localStorage.setItem('auth_token', data.token);
+      }
+
+      return data;
+    }
+  }
+
+  const loginAPI = new LoginAPI();
+
+  document.addEventListener('DOMContentLoaded', () => {
+    // Verificar si ya está autenticado
+    const token = localStorage.getItem('auth_token');
+    if (token) {
+      // Verificar rol del usuario para redirigir correctamente
+      const userData = localStorage.getItem('auth_user');
+      if (userData) {
+        try {
+          const user = JSON.parse(userData);
+          if (user.role === 'TECH') {
+            window.location.href = '/admin/my-reclamos';
+          } else {
+            window.location.href = '/admin/dashboard';
+          }
+        } catch (e) {
+          window.location.href = '/admin/dashboard';
+        }
+      } else {
+        window.location.href = '/admin/dashboard';
+      }
+      return;
+    }
+
+    const form = document.getElementById('login-form');
+    const errorMessage = document.getElementById('error-message');
+    const errorText = document.getElementById('error-text');
+    const loadingMessage = document.getElementById('loading-message');
+
+    if (!form) return;
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      // Ocultar mensajes previos
+      if (errorMessage) errorMessage.classList.add('hidden');
+      if (loadingMessage) loadingMessage.classList.remove('hidden');
+
+      // Obtener datos del formulario
+      const formData = new FormData(form);
+      const email = formData.get('email');
+      const password = formData.get('password');
+
+      console.log('Attempting login with:', { email, password }); // Debug
+
+      try {
+        // Intentar login
+        const response = await loginAPI.login({ email, password });
+
+        console.log('Login response:', response); // Debug
+
+        if (response.success) {
+          // Guardar información del usuario para RBAC
+          if (response.user) {
+            localStorage.setItem('auth_user', JSON.stringify(response.user));
+            console.log('User data saved:', response.user);
+          }
+          
+          // Redirigir según el rol del usuario
+          const userRole = response.user?.role;
+          if (userRole === 'TECH') {
+            window.location.href = '/admin/my-reclamos';
+          } else {
+            window.location.href = '/admin/dashboard';
+          }
+        } else {
+          throw new Error(response.message || 'Error de autenticación');
+        }
+
+      } catch (error) {
+        console.error('Login error:', error);
+        
+        // Mostrar error
+        if (errorText && errorMessage) {
+          errorText.textContent = error instanceof Error ? error.message : 'Error de conexión';
+          errorMessage.classList.remove('hidden');
+        }
+      } finally {
+        // Ocultar loading
+        if (loadingMessage) loadingMessage.classList.add('hidden');
+      }
+    });
+  });
+</script>

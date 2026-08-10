@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Frontend Simple</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        button { padding: 10px 20px; margin: 10px; background: #007bff; color: white; border: none; cursor: pointer; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); }
+        .modal-content { background: white; margin: 50px auto; padding: 20px; width: 400px; border-radius: 5px; }
+        input, select { width: 100%; padding: 8px; margin: 5px 0; }
+        .error { color: red; margin: 10px 0; }
+        .success { color: green; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <h1>Test Frontend - Crear Cliente</h1>
+    
+    <button onclick="openModal()">Abrir Modal</button>
+    <button onclick="testAPI()">Test API Directo</button>
+    
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <h2>Crear Cliente</h2>
+            <form id="clientForm">
+                <input type="text" name="name" placeholder="Nombre" required>
+                <input type="email" name="email" placeholder="Email" required>
+                <input type="tel" name="phone" placeholder="Teléfono">
+                <input type="text" name="company" placeholder="Empresa">
+                <select name="status">
+                    <option value="active">Activo</option>
+                    <option value="inactive">Inactivo</option>
+                </select>
+                <br><br>
+                <button type="button" onclick="saveClient()">Guardar</button>
+                <button type="button" onclick="closeModal()">Cancelar</button>
+            </form>
+            <div id="message"></div>
+        </div>
+    </div>
+
+    <script>
+        console.log('=== Frontend Test Loaded ===');
+        
+        const API_BASE = 'http://localhost:3000';
+        let token = '';
+
+        // Funciones del modal
+        function openModal() {
+            console.log('Opening modal');
+            document.getElementById('modal').style.display = 'block';
+        }
+
+        function closeModal() {
+            console.log('Closing modal');
+            document.getElementById('modal').style.display = 'none';
+            document.getElementById('clientForm').reset();
+            document.getElementById('message').innerHTML = '';
+        }
+
+        // Test API directo
+        async function testAPI() {
+            console.log('=== Testing API ===');
+            
+            try {
+                // 1. Login
+                console.log('1. Logging in...');
+                const loginResponse = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: 'admin@liefrinkmarx.com',
+                        password: 'admin123'
+                    })
+                });
+                
+                const loginData = await loginResponse.json();
+                console.log('Login response:', loginData);
+                
+                if (!loginData.success) {
+                    alert('Error en login: ' + loginData.message);
+                    return;
+                }
+                
+                token = loginData.token;
+                
+                // 2. Get clients
+                console.log('2. Getting clients...');
+                const clientsResponse = await fetch(`${API_BASE}/clients`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                const clientsData = await clientsResponse.json();
+                console.log('Clients response:', clientsData);
+                
+                // 3. Create client
+                console.log('3. Creating client...');
+                const createResponse = await fetch(`${API_BASE}/clients`, {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}` 
+                    },
+                    body: JSON.stringify({
+                        name: 'Test Frontend',
+                        email: `test-frontend-${Date.now()}@example.com`,
+                        phone: '+54 11 1111-2222',
+                        company: 'Test Company Frontend',
+                        status: 'active'
+                    })
+                });
+                
+                const createData = await createResponse.json();
+                console.log('Create response:', createData);
+                
+                if (createData.success) {
+                    alert('✅ API funciona correctamente! Cliente creado: ' + createData.data.name);
+                } else {
+                    alert('❌ Error al crear cliente: ' + createData.message);
+                }
+                
+            } catch (error) {
+                console.error('API Test error:', error);
+                alert('❌ Error de conexión: ' + error.message);
+            }
+        }
+
+        // Guardar cliente desde modal
+        async function saveClient() {
+            console.log('=== Saving client from modal ===');
+            
+            const messageDiv = document.getElementById('message');
+            messageDiv.innerHTML = '';
+            
+            // Get token first
+            if (!token) {
+                try {
+                    const loginResponse = await fetch(`${API_BASE}/auth/login`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            email: 'admin@liefrinkmarx.com',
+                            password: 'admin123'
+                        })
+                    });
+                    
+                    const loginData = await loginResponse.json();
+                    if (loginData.success) {
+                        token = loginData.token;
+                    } else {
+                        messageDiv.innerHTML = '<div class="error">Error de autenticación</div>';
+                        return;
+                    }
+                } catch (error) {
+                    messageDiv.innerHTML = '<div class="error">Error de conexión en login</div>';
+                    return;
+                }
+            }
+            
+            // Get form data
+            const form = document.getElementById('clientForm');
+            const formData = new FormData(form);
+            const clientData = {};
+            
+            for (const [key, value] of formData.entries()) {
+                if (value && value.toString().trim()) {
+                    clientData[key] = value.toString().trim();
+                }
+            }
+            
+            console.log('Client data:', clientData);
+            
+            if (!clientData.name || !clientData.email) {
+                messageDiv.innerHTML = '<div class="error">Nombre y email son obligatorios</div>';
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/clients`, {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}` 
+                    },
+                    body: JSON.stringify(clientData)
+                });
+                
+                const data = await response.json();
+                console.log('Save response:', data);
+                
+                if (data.success) {
+                    messageDiv.innerHTML = '<div class="success">✅ Cliente creado exitosamente!</div>';
+                    setTimeout(() => {
+                        closeModal();
+                    }, 2000);
+                } else {
+                    messageDiv.innerHTML = '<div class="error">❌ Error: ' + data.message + '</div>';
+                }
+                
+            } catch (error) {
+                console.error('Save error:', error);
+                messageDiv.innerHTML = '<div class="error">❌ Error de conexión: ' + error.message + '</div>';
+            }
+        }
+
+        // Auto-login al cargar
+        window.onload = async function() {
+            console.log('Page loaded, attempting auto-login...');
+            try {
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: 'admin@liefrinkmarx.com',
+                        password: 'admin123'
+                    })
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    token = data.token;
+                    console.log('✅ Auto-login successful');
+                } else {
+                    console.log('❌ Auto-login failed');
+                }
+            } catch (error) {
+                console.log('❌ Auto-login error:', error);
+            }
+        };
+    </script>
+</body>
+</html>

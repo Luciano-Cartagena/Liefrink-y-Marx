@@ -1,0 +1,628 @@
+---
+// Componente de formulario de reclamos para la web pública
+---
+
+<section id="reclamos" class="py-16 bg-gray-50">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    
+    <!-- Header -->
+    <div class="text-center mb-12">
+      <h2 class="text-3xl font-bold text-gray-900 mb-4">
+        ¿Necesita Soporte Técnico?
+      </h2>
+      <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+        Complete el formulario y nos contactaremos a la brevedad para resolver su consulta técnica.
+      </p>
+    </div>
+
+    <!-- Formulario -->
+    <div class="bg-white rounded-lg shadow-lg p-8">
+      
+      <!-- Success Message -->
+      <div id="successMessage" class="hidden bg-green-50 border border-green-200 rounded-md p-6 mb-6">
+        <div class="flex">
+          <div class="flex-shrink-0">
+            <svg class="h-6 w-6 text-green-400" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+            </svg>
+          </div>
+          <div class="ml-3 flex-1">
+            <h3 class="text-base font-semibold text-green-800 mb-2">¡Reclamo enviado exitosamente!</h3>
+            <div class="bg-white border-2 border-green-300 rounded-lg p-4 mb-3">
+              <p class="text-sm text-gray-600 mb-2">Su número de reclamo es:</p>
+              <p class="text-3xl font-bold text-green-700 tracking-wider" id="numeroReclamo">-</p>
+              <p class="text-xs text-gray-500 mt-2">Guarde este número para consultar el estado de su reclamo</p>
+            </div>
+            <p class="text-sm text-green-700" id="successText"></p>
+            <div class="mt-4 pt-4 border-t border-green-200">
+              <a href="/consultar-reclamo" class="inline-flex items-center text-sm font-medium text-green-700 hover:text-green-800">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                Consultar estado del reclamo
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Error Message -->
+      <div id="errorMessage" class="hidden bg-red-50 border border-red-200 rounded-md p-4 mb-6">
+        <div class="flex">
+          <div class="flex-shrink-0">
+            <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+            </svg>
+          </div>
+          <div class="ml-3">
+            <h3 class="text-sm font-medium text-red-800">Error al enviar el reclamo</h3>
+            <p class="text-sm text-red-700 mt-1" id="errorText"></p>
+          </div>
+        </div>
+      </div>
+
+      <form id="reclamoForm" class="space-y-6">
+        
+        <!-- Información Personal -->
+        <div class="border-b border-gray-200 pb-6">
+          <h3 class="text-lg font-medium text-gray-900 mb-4">Información de Contacto</h3>
+          
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="relative">
+              <label for="nombreCliente" class="block text-sm font-medium text-gray-700 mb-2">
+                Nombre Completo *
+              </label>
+              <div class="relative">
+                <input 
+                  type="text" 
+                  id="nombreCliente" 
+                  name="nombreCliente" 
+                  required 
+                  class="w-full px-4 py-3 pr-10 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
+                  placeholder="Ej: Juan Pérez"
+                >
+                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                  <svg class="h-5 w-5 text-green-500 hidden" data-valid-icon="nombreCliente" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                  </svg>
+                </div>
+              </div>
+              <div class="text-red-600 text-sm mt-1 hidden" data-error="nombreCliente"></div>
+              <div class="text-green-600 text-sm mt-1 hidden" data-success="nombreCliente"></div>
+            </div>
+            
+            <div class="relative">
+              <label for="emailCliente" class="block text-sm font-medium text-gray-700 mb-2">
+                Email *
+              </label>
+              <div class="relative">
+                <input 
+                  type="email" 
+                  id="emailCliente" 
+                  name="emailCliente" 
+                  required 
+                  class="w-full px-4 py-3 pr-10 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
+                  placeholder="ejemplo@empresa.com"
+                >
+                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                  <svg class="h-5 w-5 text-green-500 hidden" data-valid-icon="emailCliente" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                  </svg>
+                </div>
+              </div>
+              <div class="text-red-600 text-sm mt-1 hidden" data-error="emailCliente"></div>
+              <div class="text-green-600 text-sm mt-1 hidden" data-success="emailCliente">✓ Email válido</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+            <div>
+              <label for="empresaCliente" class="block text-sm font-medium text-gray-700 mb-2">
+                Empresa
+              </label>
+              <input 
+                type="text" 
+                id="empresaCliente" 
+                name="empresaCliente" 
+                class="w-full px-4 py-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                placeholder="Nombre de su empresa"
+              >
+            </div>
+            
+            <div class="relative">
+              <label for="telefonoContacto" class="block text-sm font-medium text-gray-700 mb-2">
+                Teléfono de Contacto *
+              </label>
+              <div class="relative">
+                <input 
+                  type="tel" 
+                  id="telefonoContacto" 
+                  name="telefonoContacto" 
+                  required 
+                  class="w-full px-4 py-3 pr-10 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
+                  placeholder="011-1234-5678"
+                >
+                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                  <svg class="h-5 w-5 text-green-500 hidden" data-valid-icon="telefonoContacto" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                  </svg>
+                </div>
+              </div>
+              <div class="text-red-600 text-sm mt-1 hidden" data-error="telefonoContacto"></div>
+              <div class="text-green-600 text-sm mt-1 hidden" data-success="telefonoContacto">✓ Teléfono válido</div>
+            </div>
+          </div>
+
+          <div class="mt-6 relative">
+            <label for="direccionCliente" class="block text-sm font-medium text-gray-700 mb-2">
+              Dirección *
+            </label>
+            <div class="relative">
+              <input 
+                type="text" 
+                id="direccionCliente" 
+                name="direccionCliente" 
+                required 
+                class="w-full px-4 py-3 pr-10 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
+                placeholder="Av. Corrientes 1234, Piso 5, Oficina 502, CABA"
+              >
+              <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                <svg class="h-5 w-5 text-green-500 hidden" data-valid-icon="direccionCliente" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                </svg>
+              </div>
+            </div>
+            <div class="text-red-600 text-sm mt-1 hidden" data-error="direccionCliente"></div>
+            <div class="text-green-600 text-sm mt-1 hidden" data-success="direccionCliente">✓ Dirección válida</div>
+          </div>
+        </div>
+
+        <!-- Información del Reclamo -->
+        <div class="pb-6">
+          <h3 class="text-lg font-medium text-gray-900 mb-4">Descripción del Problema</h3>
+          
+          <div class="relative">
+            <label for="descripcionProblema" class="block text-sm font-medium text-gray-700 mb-2">
+              Detalle del Problema *
+            </label>
+            <textarea 
+              id="descripcionProblema" 
+              name="descripcionProblema" 
+              required 
+              rows="8"
+              maxlength="1000"
+              class="w-full px-4 py-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
+              placeholder="Describa detalladamente el problema técnico que está experimentando..."
+            ></textarea>
+            <div class="flex justify-between items-center mt-1">
+              <div>
+                <div class="text-red-600 text-sm hidden" data-error="descripcionProblema"></div>
+                <div class="text-green-600 text-sm hidden" data-success="descripcionProblema">✓ Descripción completa</div>
+              </div>
+              <div class="text-sm text-gray-500">
+                <span id="charCount">0</span> / 1000 caracteres
+                <span class="ml-2 text-xs" id="charStatus">(mínimo 10)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="pt-6 border-t border-gray-200">
+          <button 
+            type="submit" 
+            id="submitBtn"
+            class="w-full bg-blue-600 text-white py-4 px-6 rounded-md hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors font-medium text-lg disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <span id="submitText">Enviar Reclamo</span>
+            <div id="submitLoading" class="hidden flex items-center justify-center">
+              <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+              Enviando...
+            </div>
+          </button>
+          
+          <p class="text-sm text-gray-500 text-center mt-4">
+            * Campos obligatorios. Nos contactaremos a la brevedad para resolver su consulta.
+          </p>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Variables globales
+  const API_BASE = 'http://localhost:3000';
+  
+  // Elementos DOM
+  const form = document.getElementById('reclamoForm');
+  const submitBtn = document.getElementById('submitBtn');
+  const submitText = document.getElementById('submitText');
+  const submitLoading = document.getElementById('submitLoading');
+  const successMessage = document.getElementById('successMessage');
+  const errorMessage = document.getElementById('errorMessage');
+  const successText = document.getElementById('successText');
+  const errorText = document.getElementById('errorText');
+
+  // Funciones de utilidad
+  function showSuccess(message, numeroReclamo) {
+    successText.textContent = message;
+    
+    // Mostrar número de reclamo si se proporciona
+    const numeroElement = document.getElementById('numeroReclamo');
+    if (numeroElement && numeroReclamo) {
+      numeroElement.textContent = numeroReclamo;
+    }
+    
+    successMessage.classList.remove('hidden');
+    errorMessage.classList.add('hidden');
+    
+    // Scroll to success message
+    successMessage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    
+    // NO auto-hide para que el usuario pueda copiar el número
+  }
+
+  function showError(message) {
+    errorText.textContent = message;
+    errorMessage.classList.remove('hidden');
+    successMessage.classList.add('hidden');
+    
+    // Scroll to error message
+    errorMessage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function clearFieldErrors() {
+    const errorElements = document.querySelectorAll('[data-error]');
+    errorElements.forEach(el => {
+      el.classList.add('hidden');
+      el.textContent = '';
+    });
+    
+    // Remove error styling from inputs
+    const inputs = form.querySelectorAll('input, select, textarea');
+    inputs.forEach(input => {
+      input.classList.remove('border-red-500', 'focus:border-red-500', 'focus:ring-red-500');
+      input.classList.add('border-gray-300', 'focus:border-blue-500', 'focus:ring-blue-500');
+    });
+  }
+
+  function showFieldError(fieldName, message) {
+    const errorElement = document.querySelector(`[data-error="${fieldName}"]`);
+    const inputElement = form[fieldName];
+    
+    if (errorElement) {
+      errorElement.textContent = message;
+      errorElement.classList.remove('hidden');
+    }
+    
+    if (inputElement) {
+      inputElement.classList.remove('border-gray-300', 'focus:border-blue-500', 'focus:ring-blue-500');
+      inputElement.classList.add('border-red-500', 'focus:border-red-500', 'focus:ring-red-500');
+    }
+  }
+
+  function setLoading(loading) {
+    submitBtn.disabled = loading;
+    
+    if (loading) {
+      submitText.classList.add('hidden');
+      submitLoading.classList.remove('hidden');
+    } else {
+      submitText.classList.remove('hidden');
+      submitLoading.classList.add('hidden');
+    }
+  }
+
+  // Enviar formulario
+  async function submitForm(e) {
+    e.preventDefault();
+    
+    try {
+      clearFieldErrors();
+      setLoading(true);
+      
+      // Recopilar datos del formulario
+      const formData = new FormData(form);
+      const data = {};
+      
+      for (const [key, value] of formData.entries()) {
+        if (value.trim()) {
+          data[key] = value.trim();
+        }
+      }
+      
+      // Validaciones básicas del lado cliente
+      if (!data.nombreCliente) {
+        showFieldError('nombreCliente', 'El nombre es obligatorio');
+        return;
+      }
+      
+      if (!data.emailCliente) {
+        showFieldError('emailCliente', 'El email es obligatorio');
+        return;
+      }
+      
+      if (!data.telefonoContacto) {
+        showFieldError('telefonoContacto', 'El teléfono es obligatorio');
+        return;
+      }
+      
+      if (!data.direccionCliente) {
+        showFieldError('direccionCliente', 'La dirección es obligatoria');
+        return;
+      }
+      
+      if (!data.descripcionProblema || data.descripcionProblema.length < 10) {
+        showFieldError('descripcionProblema', 'La descripción debe tener al menos 10 caracteres');
+        return;
+      }
+      
+      // Agregar valores por defecto para campos opcionales
+      data.quienReclamo = data.nombreCliente; // Usar el nombre del cliente
+      data.urgencia = 'MEDIA'; // Urgencia por defecto
+      data.ciudadCliente = 'Buenos Aires'; // Ciudad por defecto
+      data.provinciaCliente = 'CABA'; // Provincia por defecto
+      
+      // Enviar al backend
+      console.log('Enviando datos:', data);
+      console.log('URL:', `${API_BASE}/reclamos/public`);
+      
+      const response = await fetch(`${API_BASE}/reclamos/public`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      
+      console.log('Response status:', response.status);
+      console.log('Response ok:', response.ok);
+      
+      const result = await response.json();
+      console.log('Response data:', result);
+      
+      if (response.ok && result.success) {
+        // Extraer número de reclamo de la respuesta
+        const numeroReclamo = result.data?.numero || 'N/A';
+        
+        showSuccess(
+          result.message || 'Reclamo enviado exitosamente. Nos contactaremos a la brevedad.',
+          numeroReclamo
+        );
+        form.reset();
+        
+      } else {
+        // Manejar errores de validación
+        if (result.errors && Array.isArray(result.errors)) {
+          result.errors.forEach(error => {
+            if (error.path && error.path.length > 0) {
+              showFieldError(error.path[0], error.message);
+            }
+          });
+          showError('Por favor corrija los errores marcados en el formulario.');
+        } else {
+          showError(result.message || 'Error al enviar el reclamo. Intente nuevamente.');
+        }
+      }
+      
+    } catch (error) {
+      console.error('Error submitting form:', error);
+      console.error('Error details:', {
+        message: error.message,
+        stack: error.stack,
+        name: error.name
+      });
+      showError(`Error de conexión: ${error.message}. Verifique su conexión a internet e intente nuevamente.`);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  // Event listeners
+  if (form) {
+    form.addEventListener('submit', submitForm);
+    
+    // Validación en tiempo real
+    setupRealtimeValidation();
+  }
+
+  // ===== VALIDACIÓN EN TIEMPO REAL =====
+  function setupRealtimeValidation() {
+    // Nombre
+    const nombreInput = document.getElementById('nombreCliente');
+    if (nombreInput) {
+      nombreInput.addEventListener('blur', () => validateField('nombreCliente'));
+      nombreInput.addEventListener('input', debounce(() => validateField('nombreCliente'), 500));
+    }
+
+    // Email
+    const emailInput = document.getElementById('emailCliente');
+    if (emailInput) {
+      emailInput.addEventListener('blur', () => validateField('emailCliente'));
+      emailInput.addEventListener('input', debounce(() => validateField('emailCliente'), 500));
+    }
+
+    // Teléfono
+    const telefonoInput = document.getElementById('telefonoContacto');
+    if (telefonoInput) {
+      telefonoInput.addEventListener('blur', () => validateField('telefonoContacto'));
+      telefonoInput.addEventListener('input', debounce(() => validateField('telefonoContacto'), 500));
+    }
+
+    // Dirección
+    const direccionInput = document.getElementById('direccionCliente');
+    if (direccionInput) {
+      direccionInput.addEventListener('blur', () => validateField('direccionCliente'));
+      direccionInput.addEventListener('input', debounce(() => validateField('direccionCliente'), 500));
+    }
+
+    // Descripción con contador
+    const descripcionInput = document.getElementById('descripcionProblema');
+    const charCount = document.getElementById('charCount');
+    const charStatus = document.getElementById('charStatus');
+    
+    if (descripcionInput && charCount) {
+      descripcionInput.addEventListener('input', () => {
+        const length = descripcionInput.value.length;
+        charCount.textContent = length;
+        
+        if (charStatus) {
+          if (length < 10) {
+            charStatus.textContent = `(faltan ${10 - length})`;
+            charStatus.className = 'ml-2 text-xs text-red-600';
+          } else {
+            charStatus.textContent = '✓';
+            charStatus.className = 'ml-2 text-xs text-green-600';
+          }
+        }
+        
+        validateField('descripcionProblema');
+      });
+      
+      descripcionInput.addEventListener('blur', () => validateField('descripcionProblema'));
+    }
+  }
+
+  // Debounce helper
+  function debounce(func, wait) {
+    let timeout;
+    return function executedFunction(...args) {
+      const later = () => {
+        clearTimeout(timeout);
+        func(...args);
+      };
+      clearTimeout(timeout);
+      timeout = setTimeout(later, wait);
+    };
+  }
+
+  // Validar campo individual
+  function validateField(fieldName) {
+    const input = document.getElementById(fieldName);
+    if (!input) return false;
+
+    const value = input.value.trim();
+    const errorElement = document.querySelector(`[data-error="${fieldName}"]`);
+    const successElement = document.querySelector(`[data-success="${fieldName}"]`);
+    const validIcon = document.querySelector(`[data-valid-icon="${fieldName}"]`);
+    
+    let isValid = false;
+    let errorMessage = '';
+
+    // Validaciones específicas por campo
+    switch(fieldName) {
+      case 'nombreCliente':
+        if (!value) {
+          errorMessage = 'El nombre es obligatorio';
+        } else if (value.length < 3) {
+          errorMessage = 'El nombre debe tener al menos 3 caracteres';
+        } else if (!/^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/.test(value)) {
+          errorMessage = 'El nombre solo puede contener letras';
+        } else {
+          isValid = true;
+        }
+        break;
+
+      case 'emailCliente':
+        if (!value) {
+          errorMessage = 'El email es obligatorio';
+        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+          errorMessage = 'Ingrese un email válido';
+        } else {
+          isValid = true;
+        }
+        break;
+
+      case 'telefonoContacto':
+        if (!value) {
+          errorMessage = 'El teléfono es obligatorio';
+        } else if (!/^[\d\s\-\+\(\)]+$/.test(value)) {
+          errorMessage = 'Ingrese un teléfono válido (solo números, espacios, guiones)';
+        } else if (value.replace(/\D/g, '').length < 8) {
+          errorMessage = 'El teléfono debe tener al menos 8 dígitos';
+        } else {
+          isValid = true;
+        }
+        break;
+
+      case 'direccionCliente':
+        if (!value) {
+          errorMessage = 'La dirección es obligatoria';
+        } else if (value.length < 10) {
+          errorMessage = 'Ingrese una dirección completa (mínimo 10 caracteres)';
+        } else {
+          isValid = true;
+        }
+        break;
+
+      case 'descripcionProblema':
+        if (!value) {
+          errorMessage = 'La descripción del problema es obligatoria';
+        } else if (value.length < 10) {
+          errorMessage = `Faltan ${10 - value.length} caracteres (mínimo 10)`;
+        } else {
+          isValid = true;
+        }
+        break;
+    }
+
+    // Aplicar estilos y mensajes
+    if (isValid) {
+      // Campo válido
+      input.classList.remove('border-red-500', 'focus:border-red-500', 'focus:ring-red-500');
+      input.classList.add('border-green-500', 'focus:border-green-500', 'focus:ring-green-500');
+      
+      if (errorElement) {
+        errorElement.classList.add('hidden');
+        errorElement.textContent = '';
+      }
+      
+      if (successElement) {
+        successElement.classList.remove('hidden');
+      }
+      
+      if (validIcon) {
+        validIcon.classList.remove('hidden');
+      }
+    } else if (errorMessage) {
+      // Campo inválido
+      input.classList.remove('border-green-500', 'focus:border-green-500', 'focus:ring-green-500');
+      input.classList.add('border-red-500', 'focus:border-red-500', 'focus:ring-red-500');
+      
+      if (errorElement) {
+        errorElement.textContent = errorMessage;
+        errorElement.classList.remove('hidden');
+      }
+      
+      if (successElement) {
+        successElement.classList.add('hidden');
+      }
+      
+      if (validIcon) {
+        validIcon.classList.add('hidden');
+      }
+    } else {
+      // Campo neutral (sin validar aún)
+      input.classList.remove('border-red-500', 'border-green-500', 'focus:border-red-500', 'focus:ring-red-500', 'focus:border-green-500', 'focus:ring-green-500');
+      
+      if (errorElement) {
+        errorElement.classList.add('hidden');
+      }
+      
+      if (successElement) {
+        successElement.classList.add('hidden');
+      }
+      
+      if (validIcon) {
+        validIcon.classList.add('hidden');
+      }
+    }
+
+    return isValid;
+  }
+</script>

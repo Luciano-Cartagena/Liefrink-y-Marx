@@ -1,0 +1,409 @@
+---
+import MantenimientoConfig from './MantenimientoConfig.astro';
+
+export interface Props {
+  client?: any;
+  mode?: 'create' | 'edit';
+}
+
+const { client, mode = 'create' } = Astro.props;
+const isEdit = mode === 'edit';
+---
+
+<form id="clientForm" class="space-y-6">
+  <!-- Información básica -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div>
+      <label for="name" class="block text-sm font-medium text-gray-700">
+        Nombre completo *
+      </label>
+      <input
+        type="text"
+        id="name"
+        name="name"
+        required
+        value={client?.name || ''}
+        class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+      />
+    </div>
+
+    <div>
+      <label for="email" class="block text-sm font-medium text-gray-700">
+        Email *
+      </label>
+      <input
+        type="email"
+        id="email"
+        name="email"
+        required
+        value={client?.email || ''}
+        class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+      />
+    </div>
+
+    <div>
+      <label for="phone" class="block text-sm font-medium text-gray-700">
+        Teléfono
+      </label>
+      <input
+        type="tel"
+        id="phone"
+        name="phone"
+        value={client?.phone || ''}
+        class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+      />
+    </div>
+
+    <div>
+      <label for="company" class="block text-sm font-medium text-gray-700">
+        Empresa
+      </label>
+      <input
+        type="text"
+        id="company"
+        name="company"
+        value={client?.company || ''}
+        class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+      />
+    </div>
+  </div>
+
+  <!-- Dirección -->
+  <div class="border-t pt-6">
+    <h4 class="text-lg font-medium text-gray-900 mb-4">Dirección</h4>
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="md:col-span-2">
+        <label for="address" class="block text-sm font-medium text-gray-700">
+          Dirección
+        </label>
+        <input
+          type="text"
+          id="address"
+          name="address"
+          value={client?.address || ''}
+          class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+        />
+      </div>
+
+      <div>
+        <label for="city" class="block text-sm font-medium text-gray-700">
+          Ciudad
+        </label>
+        <input
+          type="text"
+          id="city"
+          name="city"
+          value={client?.city || ''}
+          class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+        />
+      </div>
+
+      <div>
+        <label for="state" class="block text-sm font-medium text-gray-700">
+          Provincia/Estado
+        </label>
+        <input
+          type="text"
+          id="state"
+          name="state"
+          value={client?.state || ''}
+          class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+        />
+      </div>
+
+      <div>
+        <label for="zipCode" class="block text-sm font-medium text-gray-700">
+          Código Postal
+        </label>
+        <input
+          type="text"
+          id="zipCode"
+          name="zipCode"
+          value={client?.zipCode || ''}
+          class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+        />
+      </div>
+
+      <div>
+        <label for="country" class="block text-sm font-medium text-gray-700">
+          País
+        </label>
+        <input
+          type="text"
+          id="country"
+          name="country"
+          value={client?.country || 'Argentina'}
+          class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+        />
+      </div>
+    </div>
+  </div>
+
+  <!-- Información adicional -->
+  <div class="border-t pt-6">
+    <h4 class="text-lg font-medium text-gray-900 mb-4">Información adicional</h4>
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div>
+        <label for="contactPerson" class="block text-sm font-medium text-gray-700">
+          Persona de contacto
+        </label>
+        <input
+          type="text"
+          id="contactPerson"
+          name="contactPerson"
+          value={client?.contactPerson || ''}
+          class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+        />
+      </div>
+
+      <div>
+        <label for="status" class="block text-sm font-medium text-gray-700">
+          Estado
+        </label>
+        <select
+          id="status"
+          name="status"
+          class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+        >
+          <option value="active" selected={client?.status === 'active' || !client}>Activo</option>
+          <option value="inactive" selected={client?.status === 'inactive'}>Inactivo</option>
+          <option value="suspended" selected={client?.status === 'suspended'}>Suspendido</option>
+        </select>
+      </div>
+
+      <div class="md:col-span-2">
+        <label for="notes" class="block text-sm font-medium text-gray-700">
+          Notas
+        </label>
+        <textarea
+          id="notes"
+          name="notes"
+          rows="3"
+          class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+        >{client?.notes || ''}</textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Configuración de Mantenimiento -->
+  <div class="border-t pt-6">
+    <h4 class="text-lg font-medium text-gray-900 mb-4">🔧 Configuración de Mantenimiento</h4>
+    
+    <div class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-3">
+          Frecuencia de Mantenimiento
+        </label>
+        
+        <div class="space-y-2">
+          <label class="flex items-center p-3 border rounded-md hover:bg-gray-50 cursor-pointer transition-colors">
+            <input 
+              type="radio" 
+              name="frecuenciaMantenimiento" 
+              value="" 
+              checked={!client?.frecuenciaMantenimiento}
+              class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+            />
+            <span class="ml-3 text-sm text-gray-700">Sin mantenimiento</span>
+          </label>
+          
+          <label class="flex items-center p-3 border rounded-md hover:bg-gray-50 cursor-pointer transition-colors">
+            <input 
+              type="radio" 
+              name="frecuenciaMantenimiento" 
+              value="SEMANAL" 
+              checked={client?.frecuenciaMantenimiento === 'SEMANAL'}
+              class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+            />
+            <span class="ml-3 text-sm text-gray-700">🔄 Semanal</span>
+          </label>
+          
+          <label class="flex items-center p-3 border rounded-md hover:bg-gray-50 cursor-pointer transition-colors">
+            <input 
+              type="radio" 
+              name="frecuenciaMantenimiento" 
+              value="QUINCENAL" 
+              checked={client?.frecuenciaMantenimiento === 'QUINCENAL'}
+              class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+            />
+            <span class="ml-3 text-sm text-gray-700">📅 Quincenal (2 veces al mes)</span>
+          </label>
+          
+          <label class="flex items-center p-3 border rounded-md hover:bg-gray-50 cursor-pointer transition-colors">
+            <input 
+              type="radio" 
+              name="frecuenciaMantenimiento" 
+              value="MENSUAL" 
+              checked={client?.frecuenciaMantenimiento === 'MENSUAL'}
+              class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+            />
+            <span class="ml-3 text-sm text-gray-700">📆 Mensual</span>
+          </label>
+          
+          <label class="flex items-center p-3 border rounded-md hover:bg-gray-50 cursor-pointer transition-colors">
+            <input 
+              type="radio" 
+              name="frecuenciaMantenimiento" 
+              value="BIMESTRAL" 
+              checked={client?.frecuenciaMantenimiento === 'BIMESTRAL'}
+              class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+            />
+            <span class="ml-3 text-sm text-gray-700">📊 Bimestral (cada 2 meses)</span>
+          </label>
+          
+          <label class="flex items-center p-3 border rounded-md hover:bg-gray-50 cursor-pointer transition-colors">
+            <input 
+              type="radio" 
+              name="frecuenciaMantenimiento" 
+              value="TRIMESTRAL" 
+              checked={client?.frecuenciaMantenimiento === 'TRIMESTRAL'}
+              class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+            />
+            <span class="ml-3 text-sm text-gray-700">📈 Trimestral (cada 3 meses)</span>
+          </label>
+          
+          <label class="flex items-center p-3 border rounded-md hover:bg-gray-50 cursor-pointer transition-colors">
+            <input 
+              type="radio" 
+              name="frecuenciaMantenimiento" 
+              value="CUATRIMESTRAL" 
+              checked={client?.frecuenciaMantenimiento === 'CUATRIMESTRAL'}
+              class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+            />
+            <span class="ml-3 text-sm text-gray-700">📉 Cuatrimestral (cada 4 meses)</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Campos de configuración (día, mes) -->
+      <div id="configMantenimiento" class="hidden bg-blue-50 border border-blue-200 rounded-md p-4">
+        <label for="diaPreferidoMantenimiento" class="block text-sm font-medium text-gray-700 mb-2">
+          Día preferido
+        </label>
+        <input 
+          type="number" 
+          id="diaPreferidoMantenimiento" 
+          name="diaPreferidoMantenimiento" 
+          min="1" 
+          max="31"
+          value={client?.diaPreferidoMantenimiento || 1}
+          class="w-full px-3 py-2 border border-gray-300 rounded-md"
+        />
+        <p class="text-xs text-gray-600 mt-1">
+          Día del mes para generar el mantenimiento (1-31)
+        </p>
+      </div>
+
+      <!-- Ayuda -->
+      <div class="bg-gray-50 border border-gray-200 rounded-md p-4">
+        <h5 class="text-sm font-medium text-gray-900 mb-2">ℹ️ ¿Cómo funciona?</h5>
+        <ul class="text-xs text-gray-600 space-y-1">
+          <li>• <strong>Semanal:</strong> Se genera todos los lunes de cada semana</li>
+          <li>• <strong>Quincenal:</strong> Se genera 2 veces al mes (día X y día X+15)</li>
+          <li>• <strong>Mensual:</strong> Se genera el día X de cada mes</li>
+          <li>• <strong>Bimestral:</strong> Se genera cada 2 meses en el día configurado</li>
+          <li>• <strong>Trimestral:</strong> Se genera cada 3 meses en el día configurado</li>
+          <li>• <strong>Cuatrimestral:</strong> Se genera cada 4 meses en el día configurado</li>
+        </ul>
+        <p class="text-xs text-gray-500 mt-2">
+          Los mantenimientos se generan automáticamente a las 6:00 AM todos los días.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Error message -->
+  <div id="formError" class="hidden bg-red-50 border border-red-200 rounded-md p-4">
+    <div class="flex">
+      <div class="flex-shrink-0">
+        <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+        </svg>
+      </div>
+      <div class="ml-3">
+        <h3 class="text-sm font-medium text-red-800">Error</h3>
+        <p class="mt-1 text-sm text-red-700" id="formErrorMessage"></p>
+      </div>
+    </div>
+  </div>
+</form>
+
+<script>
+  // Form utilities
+  function getFormData(form: HTMLFormElement) {
+    console.log('Getting form data from:', form);
+    const formData = new FormData(form);
+    const data: any = {};
+    
+    console.log('FormData entries:');
+    for (const [key, value] of formData.entries()) {
+      console.log(`  ${key}: "${value}"`);
+      if (value && value.toString().trim()) {
+        data[key] = value.toString().trim();
+      }
+    }
+    
+    console.log('Final data object:', data);
+    return data;
+  }
+
+  function showFormError(message: string) {
+    console.log('Showing form error:', message);
+    const errorDiv = document.getElementById('formError');
+    const errorMessage = document.getElementById('formErrorMessage');
+    
+    if (errorDiv && errorMessage) {
+      errorMessage.textContent = message;
+      errorDiv.classList.remove('hidden');
+      console.log('Error shown successfully');
+    } else {
+      console.error('Error elements not found:', { errorDiv, errorMessage });
+    }
+  }
+
+  function hideFormError() {
+    console.log('Hiding form error');
+    const errorDiv = document.getElementById('formError');
+    if (errorDiv) {
+      errorDiv.classList.add('hidden');
+      console.log('Error hidden successfully');
+    } else {
+      console.error('Error div not found');
+    }
+  }
+
+  // Export functions globally
+  (window as any).getFormData = getFormData;
+  (window as any).showFormError = showFormError;
+  (window as any).hideFormError = hideFormError;
+  
+  console.log('Form utilities loaded and exported globally');
+  
+  // Manejo de frecuencia de mantenimiento
+  const frecuenciaRadios = document.querySelectorAll('input[name="frecuenciaMantenimiento"]');
+  const configMantenimiento = document.getElementById('configMantenimiento');
+  
+  if (frecuenciaRadios.length > 0) {
+    console.log('Configurando manejo de frecuencia de mantenimiento');
+    
+    frecuenciaRadios.forEach(radio => {
+      radio.addEventListener('change', () => {
+        const frecuencia = (document.querySelector('input[name="frecuenciaMantenimiento"]:checked') as HTMLInputElement)?.value;
+        
+        if (frecuencia && frecuencia !== '') {
+          configMantenimiento?.classList.remove('hidden');
+        } else {
+          configMantenimiento?.classList.add('hidden');
+        }
+      });
+    });
+    
+    // Inicializar estado
+    const frecuenciaActual = (document.querySelector('input[name="frecuenciaMantenimiento"]:checked') as HTMLInputElement)?.value;
+    if (frecuenciaActual && frecuenciaActual !== '') {
+      configMantenimiento?.classList.remove('hidden');
+    }
+  }
+</script>

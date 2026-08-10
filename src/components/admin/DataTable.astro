@@ -1,0 +1,45 @@
+---
+// Tabla reutilizable para mostrar datos con acciones CRUD
+interface Props {
+  id?: string;
+  emptyMessage?: string;
+  emptyButtonText?: string;
+}
+
+const { 
+  id = "dataTable", 
+  emptyMessage = "No hay datos registrados",
+  emptyButtonText = "Agregar Primer Elemento"
+} = Astro.props;
+---
+
+<!-- Data Table -->
+<div id={id} class="hidden">
+  <div class="overflow-x-auto">
+    <table class="min-w-full divide-y divide-gray-200">
+      <thead class="bg-gray-50" id={`${id}Head`}>
+        <slot name="header" />
+      </thead>
+      <tbody id={`${id}Body`} class="bg-white divide-y divide-gray-200">
+        <!-- Dynamic content will be inserted here -->
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Empty State -->
+<div id={`${id}Empty`} class="hidden text-center py-12">
+  <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+  </svg>
+  <h3 class="mt-2 text-sm font-medium text-gray-900">{emptyMessage}</h3>
+  <p class="mt-1 text-sm text-gray-500">Comienza agregando el primer elemento.</p>
+  <div class="mt-6">
+    <button 
+      id={`${id}EmptyBtn`}
+      class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors"
+    >
+      + {emptyButtonText}
+    </button>
+  </div>
+</div>

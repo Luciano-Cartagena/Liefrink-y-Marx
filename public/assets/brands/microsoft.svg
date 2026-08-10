@@ -1,0 +1,7 @@
+<svg viewBox="0 0 120 40" xmlns="http://www.w3.org/2000/svg">
+  <rect x="10" y="10" width="12" height="12" fill="#F25022"/>
+  <rect x="24" y="10" width="12" height="12" fill="#7FBA00"/>
+  <rect x="10" y="24" width="12" height="12" fill="#00A4EF"/>
+  <rect x="24" y="24" width="12" height="12" fill="#FFB900"/>
+  <text x="45" y="22" font-family="Arial, sans-serif" font-size="10" fill="currentColor">Microsoft</text>
+</svg>

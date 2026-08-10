@@ -1,0 +1,88 @@
+---
+// Componente SEO reutilizable
+interface Props {
+  title: string;
+  description: string;
+  canonical?: string;
+  image?: string;
+  type?: 'website' | 'article';
+  noindex?: boolean;
+}
+
+const { 
+  title, 
+  description, 
+  canonical, 
+  image = '/assets/logo.png',
+  type = 'website',
+  noindex = false 
+} = Astro.props;
+
+// Datos de la empresa
+const siteName = 'Liefrink y Marx';
+const siteUrl = 'https://liefrinkmarx.com'; // Cambiar por tu dominio real
+const defaultImage = `${siteUrl}/assets/logo.png`;
+
+// URLs canónicas
+const canonicalUrl = canonical || `${siteUrl}${Astro.url.pathname}`;
+const imageUrl = image.startsWith('http') ? image : `${siteUrl}${image}`;
+---
+
+<!-- Meta tags básicos -->
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta charset="UTF-8" />
+
+<!-- Canonical URL -->
+<link rel="canonical" href={canonicalUrl} />
+
+<!-- Robots -->
+{noindex && <meta name="robots" content="noindex, nofollow" />}
+
+<!-- Open Graph / Facebook -->
+<meta property="og:type" content={type} />
+<meta property="og:url" content={canonicalUrl} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={imageUrl} />
+<meta property="og:site_name" content={siteName} />
+<meta property="og:locale" content="es_AR" />
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:url" content={canonicalUrl} />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={imageUrl} />
+
+<!-- Favicons -->
+<link rel="icon" type="image/png" href="/favicon.png" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+<!-- Datos estructurados JSON-LD -->
+<script type="application/ld+json" set:html={JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": siteName,
+  "description": "Especialistas en soluciones tecnológicas de voz y datos para empresas",
+  "url": siteUrl,
+  "logo": defaultImage,
+  "contactPoint": {
+    "@type": "ContactPoint",
+    "telephone": "+54-11-1234-5678",
+    "contactType": "customer service",
+    "availableLanguage": "Spanish"
+  },
+  "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "AR",
+    "addressLocality": "Buenos Aires"
+  },
+  "sameAs": [
+    // Agregar redes sociales cuando estén disponibles
+  ]
+})} />
+
+<!-- Generator -->
+<meta name="generator" content={Astro.generator} />

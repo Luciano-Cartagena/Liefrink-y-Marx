@@ -1,0 +1,98 @@
+---
+import Section from '../ui/Section.astro';
+import Container from '../ui/Container.astro';
+import Card from '../ui/Card.astro';
+import Icon from '../ui/Icon.astro';
+import Button from '../ui/Button.astro';
+
+// Datos de servicios
+const services = [
+  {
+    icon: 'phone',
+    title: 'Soluciones de Voz',
+    description: 'Sistemas de telefonía empresarial, PBX, call centers y comunicaciones unificadas para optimizar la comunicación de tu empresa.',
+    features: ['PBX Virtual', 'Call Center', 'VoIP', 'Comunicaciones Unificadas']
+  },
+  {
+    icon: 'network',
+    title: 'Redes y Conectividad',
+    description: 'Diseño e implementación de redes corporativas, conectividad de datos y soluciones de networking para empresas.',
+    features: ['Redes LAN/WAN', 'WiFi Empresarial', 'Fibra Óptica', 'Conectividad Dedicada']
+  },
+  {
+    icon: 'shield',
+    title: 'Seguridad IT',
+    description: 'Protección integral de sistemas, ciberseguridad y monitoreo 24/7 para mantener tu información segura.',
+    features: ['Firewall', 'Antivirus Corporativo', 'Backup', 'Monitoreo 24/7']
+  },
+  {
+    icon: 'cog',
+    title: 'Soporte Técnico',
+    description: 'Mantenimiento preventivo y correctivo, soporte remoto y presencial para garantizar la continuidad operativa.',
+    features: ['Mesa de Ayuda', 'Soporte Remoto', 'Mantenimiento', 'Consultoría IT']
+  }
+];
+---
+
+<Section id="servicios" background="gray">
+  <Container>
+    
+    <!-- Título de la sección -->
+    <div class="text-center mb-12">
+      <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+        Nuestros Servicios
+      </h2>
+      <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+        Ofrecemos soluciones tecnológicas integrales para empresas que buscan 
+        optimizar sus comunicaciones y sistemas de información.
+      </p>
+    </div>
+
+    <!-- Grid de servicios -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+      {services.map((service) => (
+        <Card hover={true} class="text-center h-full">
+          
+          <!-- Icono -->
+          <div class="flex justify-center mb-4">
+            <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center">
+              <Icon name={service.icon} size="lg" class="text-blue-600" />
+            </div>
+          </div>
+
+          <!-- Título -->
+          <h3 class="text-xl font-semibold text-gray-900 mb-3">
+            {service.title}
+          </h3>
+
+          <!-- Descripción -->
+          <p class="text-gray-600 text-sm mb-4 leading-relaxed">
+            {service.description}
+          </p>
+
+          <!-- Features -->
+          <ul class="text-xs text-gray-500 space-y-1">
+            {service.features.map((feature) => (
+              <li class="flex items-center justify-center">
+                <span class="w-1 h-1 bg-blue-500 rounded-full mr-2"></span>
+                {feature}
+              </li>
+            ))}
+          </ul>
+
+        </Card>
+      ))}
+    </div>
+
+    <!-- CTA -->
+    <div class="text-center">
+      <p class="text-gray-600 mb-6">
+        ¿Necesitas una solución personalizada para tu empresa?
+      </p>
+      <Button variant="primary" size="lg" href="#contacto">
+        Solicitar Consulta Gratuita
+      </Button>
+    </div>
+
+  </Container>
+</Section>

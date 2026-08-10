@@ -1,0 +1,35 @@
+---
+// Componente reutilizable para gráficos simples
+interface Props {
+  title: string;
+  subtitle?: string;
+  id: string;
+  height?: string;
+}
+
+const { 
+  title, 
+  subtitle, 
+  id,
+  height = '300px' 
+} = Astro.props;
+---
+
+<div class="bg-white rounded-lg shadow p-6 border border-gray-200">
+  <div class="mb-4">
+    <h3 class="text-lg font-medium text-gray-900">{title}</h3>
+    {subtitle && (
+      <p class="text-sm text-gray-600 mt-1">{subtitle}</p>
+    )}
+  </div>
+  
+  <div id={id} style={`height: ${height}`} class="w-full">
+    <!-- Chart content will be inserted here by JavaScript -->
+    <div class="flex items-center justify-center h-full text-gray-500">
+      <div class="text-center">
+        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-2"></div>
+        <p class="text-sm">Cargando gráfico...</p>
+      </div>
+    </div>
+  </div>
+</div>

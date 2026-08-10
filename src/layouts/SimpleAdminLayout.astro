@@ -1,0 +1,497 @@
+---
+import "../styles/global.css";
+import '@fontsource-variable/onest';
+import SEO from '../components/common/SEO.astro';
+import LoadingSpinner from '../components/ui/LoadingSpinner.astro';
+import ConfirmDialog from '../components/ui/ConfirmDialog.astro';
+import ToastNotifications from '../components/ui/ToastNotifications.astro';
+import GlobalSearch from '../components/ui/GlobalSearch.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { 
+  title, 
+  description = 'Panel de administración - Liefrink y Marx'
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <SEO 
+      title={`${title} - Admin | Liefrink y Marx`}
+      description={description}
+      noindex={true}
+    />
+  </head>
+  <body class="admin-layout bg-gray-50">
+    
+    <!-- Admin Header -->
+    <header class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+          
+          <!-- Logo y título -->
+          <div class="flex items-center gap-4">
+            <img 
+              src="/assets/logo.png" 
+              alt="Liefrink y Marx" 
+              class="h-8 w-auto"
+              onerror="this.style.display='none'"
+            />
+            <div class="hidden md:block">
+              <h1 class="text-lg font-semibold text-gray-900">Panel de Administración</h1>
+            </div>
+          </div>
+
+          <!-- User menu -->
+          <div class="flex items-center gap-4">
+            <!-- Search Button -->
+            <button 
+              id="openSearchBtn"
+              class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-md transition-colors"
+              title="Buscar (Ctrl+K)"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+              </svg>
+              <span class="hidden sm:inline">Buscar</span>
+              <kbd class="hidden sm:inline-block ml-1 rounded border border-gray-300 bg-gray-50 px-1.5 py-0.5 text-xs text-gray-500">⌘K</kbd>
+            </button>
+            
+            <span class="text-sm text-gray-600" data-user-role>Cargando...</span>
+            <div class="relative">
+              <button 
+                id="userMenuButton"
+                class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center hover:bg-blue-200 transition-colors"
+              >
+                <span class="text-blue-600 text-sm font-medium" data-user-initials>U</span>
+              </button>
+              
+              <!-- Dropdown menu (hidden by default) -->
+              <div id="userDropdown" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50">
+                <div class="px-4 py-2 border-b border-gray-100">
+                  <p class="text-sm font-medium text-gray-900" data-user-name>Usuario</p>
+                  <p class="text-xs text-gray-500" data-user-email>email@ejemplo.com</p>
+                </div>
+                <a href="/admin/profile" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Mi Perfil</a>
+                <button id="logoutBtn" class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Cerrar Sesión</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </header>
+
+    <div class="flex min-h-screen">
+      
+      <!-- Sidebar Navigation -->
+      <nav class="w-64 bg-white shadow-sm border-r border-gray-200">
+        <div class="p-4">
+          
+          <!-- Navigation Links -->
+          <ul class="space-y-2">
+            <li id="nav-dashboard" data-rbac-route="/admin/dashboard" style="display: none;">
+              <a 
+                href="/admin/dashboard" 
+                class="admin-nav-link flex items-center gap-3 px-3 py-2 text-sm font-medium text-gray-700 rounded-md hover:bg-gray-100 hover:text-gray-900"
+              >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z" />
+                </svg>
+                Dashboard
+              </a>
+            </li>
+            
+            <li id="nav-clients" data-rbac-route="/admin/clients" style="display: none;">
+              <a 
+                href="/admin/clients" 
+                class="admin-nav-link flex items-center gap-3 px-3 py-2 text-sm font-medium text-gray-700 rounded-md hover:bg-gray-100 hover:text-gray-900"
+              >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
+                </svg>
+                Clientes
+              </a>
+            </li>
+            
+            <li id="nav-servicios" data-rbac-route="/admin/servicios" style="display: none;">
+              <a 
+                href="/admin/servicios" 
+                class="admin-nav-link flex items-center gap-3 px-3 py-2 text-sm font-medium text-gray-700 rounded-md hover:bg-gray-100 hover:text-gray-900"
+              >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
+                </svg>
+                Servicios
+              </a>
+            </li>
+            
+            <li id="nav-my-reclamos" data-rbac-route="/admin/my-reclamos" style="display: none;">
+              <a 
+                href="/admin/my-reclamos" 
+                class="admin-nav-link flex items-center gap-3 px-3 py-2 text-sm font-medium text-gray-700 rounded-md hover:bg-gray-100 hover:text-gray-900"
+              >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                </svg>
+                Mis Servicios
+              </a>
+            </li>
+
+            <li id="nav-users" data-rbac-route="/admin/users" style="display: none;">
+              <a 
+                href="/admin/users" 
+                class="admin-nav-link flex items-center gap-3 px-3 py-2 text-sm font-medium text-gray-700 rounded-md hover:bg-gray-100 hover:text-gray-900"
+              >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
+                </svg>
+                Usuarios
+              </a>
+            </li>
+            
+            </ul>
+
+          <!-- Divider -->
+          <div class="my-6 border-t border-gray-200"></div>
+
+          <!-- Settings & Logout -->
+          <ul class="space-y-2">
+            <li data-rbac-route="/admin/settings" style="display: none;">
+              <a 
+                href="/admin/settings" 
+                class="admin-nav-link flex items-center gap-3 px-3 py-2 text-sm font-medium text-gray-700 rounded-md hover:bg-gray-100 hover:text-gray-900"
+              >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                Configuración
+              </a>
+            </li>
+            
+            <li>
+              <a 
+                href="/" 
+                class="admin-nav-link flex items-center gap-3 px-3 py-2 text-sm font-medium text-gray-700 rounded-md hover:bg-gray-100 hover:text-gray-900"
+              >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+                Ver Sitio Web
+              </a>
+            </li>
+          </ul>
+
+        </div>
+      </nav>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-6">
+        <slot />
+      </main>
+
+    </div>
+
+    <!-- Componentes UX Globales -->
+    <ConfirmDialog />
+    <ToastNotifications />
+    <GlobalSearch />
+    
+    <!-- Loading Overlay Global -->
+    <div id="global-loading" class="hidden">
+      <LoadingSpinner overlay={true} text="Cargando..." />
+    </div>
+
+  </body>
+</html>
+
+<style>
+  .admin-layout {
+    font-family: 'Onest Variable', sans-serif;
+  }
+</style>
+
+<script>
+  // Initialize basic layout functionality when DOM is ready
+  document.addEventListener('DOMContentLoaded', () => {
+    // Setup user menu dropdown
+    setupUserMenu();
+
+    // Setup logout functionality
+    setupLogout();
+
+    // Update user initials if user is authenticated
+    updateUserInitials();
+
+    // Setup search button
+    setupSearchButton();
+
+    // Initialize simple RBAC for navigation
+    initializeSimpleRBAC();
+  });
+
+  function setupSearchButton() {
+    const searchBtn = document.getElementById('openSearchBtn');
+    if (searchBtn) {
+      searchBtn.addEventListener('click', () => {
+        if (window.globalSearch) {
+          window.globalSearch.open();
+        }
+      });
+    }
+  }
+
+  function setupUserMenu() {
+    const userMenuButton = document.getElementById('userMenuButton');
+    const userDropdown = document.getElementById('userDropdown');
+
+    if (userMenuButton && userDropdown) {
+      userMenuButton.addEventListener('click', (e) => {
+        e.stopPropagation();
+        userDropdown.classList.toggle('hidden');
+      });
+
+      // Close dropdown when clicking outside
+      document.addEventListener('click', () => {
+        userDropdown.classList.add('hidden');
+      });
+    }
+  }
+
+  function setupLogout() {
+    const logoutBtn = document.getElementById('logoutBtn');
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', () => {
+        if (confirm('¿Estás seguro de que quieres cerrar sesión?')) {
+          localStorage.removeItem('auth_token');
+          localStorage.removeItem('auth_user');
+          window.location.href = '/admin/login';
+        }
+      });
+    }
+  }
+
+  function updateUserInitials() {
+    const userData = localStorage.getItem('auth_user');
+    if (userData) {
+      try {
+        const user = JSON.parse(userData);
+        const initialsElement = document.querySelector('[data-user-initials]');
+        if (initialsElement && user.name) {
+          const initials = user.name.split(' ').map((n) => n[0]).join('').toUpperCase().substring(0, 2);
+          initialsElement.textContent = initials;
+        }
+        
+        // Update other user info
+        const nameElements = document.querySelectorAll('[data-user-name]');
+        nameElements.forEach(el => el.textContent = user.name);
+        
+        const emailElements = document.querySelectorAll('[data-user-email]');
+        emailElements.forEach(el => el.textContent = user.email);
+        
+        const roleElements = document.querySelectorAll('[data-user-role]');
+        roleElements.forEach(el => {
+          const roleName = user.role === 'ADMIN' ? 'Administrador' : 
+                          user.role === 'TECH' ? 'Técnico' : 
+                          user.role === 'CLIENT' ? 'Cliente' : user.role;
+          el.textContent = roleName;
+        });
+      } catch (e) {
+        console.error('Error parsing user data:', e);
+      }
+    }
+  }
+
+  async function initializeSimpleRBAC() {
+    try {
+      // Small delay to ensure localStorage is fully loaded
+      await new Promise(resolve => setTimeout(resolve, 50));
+      
+      // Get user data
+      const userData = localStorage.getItem('auth_user');
+      if (!userData) {
+        console.log('SimpleAdminLayout: No hay usuario, no se aplica RBAC');
+        return;
+      }
+      
+      const user = JSON.parse(userData);
+      const userRole = user.role;
+      
+      console.log('SimpleAdminLayout: Aplicando RBAC para rol:', userRole);
+      
+      // Import RBAC module
+      const { ROLE_ROUTES } = await import('/src/lib/rbac.js');
+      
+      // Get allowed routes for this role
+      const allowedRoutes = ROLE_ROUTES[userRole] || [];
+      
+      console.log('SimpleAdminLayout: Rutas permitidas:', allowedRoutes);
+      
+      // Hide navigation items that are not allowed
+      const navItems = document.querySelectorAll('[data-rbac-route]');
+      navItems.forEach(item => {
+        const route = item.getAttribute('data-rbac-route');
+        if (!allowedRoutes.includes(route)) {
+          item.style.display = 'none';
+          console.log('SimpleAdminLayout: Ocultando ruta:', route);
+        } else {
+          item.style.display = '';
+          console.log('SimpleAdminLayout: Mostrando ruta:', route);
+        }
+      });
+      
+      console.log('SimpleAdminLayout: RBAC aplicado correctamente');
+      
+    } catch (error) {
+      console.error('SimpleAdminLayout: Error inicializando RBAC:', error);
+      // Continue without RBAC if there's an error
+    }
+    
+    // Initialize active navigation after RBAC
+    initializeActiveNavigation();
+  }
+
+  function initializeActiveNavigation() {
+    // Get current path
+    const currentPath = window.location.pathname;
+    
+    // Define navigation mapping
+    const navMapping = {
+      '/admin/dashboard': 'nav-dashboard',
+      '/admin/clients': 'nav-clients', 
+      '/admin/servicios': 'nav-servicios',
+      '/admin/my-reclamos': 'nav-my-reclamos',
+      '/admin/users': 'nav-users',
+      '/admin/settings': 'nav-settings'
+    };
+    
+    // Reset all navigation items to inactive state
+    const allNavItems = document.querySelectorAll('.admin-nav-link');
+    allNavItems.forEach(link => {
+      // Remove active classes
+      link.classList.remove('text-blue-600', 'bg-blue-50');
+      // Add inactive classes
+      link.classList.add('text-gray-700', 'hover:bg-gray-100', 'hover:text-gray-900');
+    });
+    
+    // Find and activate current navigation item
+    const activeNavId = navMapping[currentPath];
+    if (activeNavId) {
+      const activeNavItem = document.querySelector(`#${activeNavId} .admin-nav-link`);
+      if (activeNavItem) {
+        // Remove inactive classes
+        activeNavItem.classList.remove('text-gray-700', 'hover:bg-gray-100', 'hover:text-gray-900');
+        // Add active classes
+        activeNavItem.classList.add('text-blue-600', 'bg-blue-50');
+        
+        console.log(`Navegación activa: ${activeNavId} para ${currentPath}`);
+      }
+    }
+    
+    // Add click handlers to update navigation state
+    allNavItems.forEach(link => {
+      link.addEventListener('click', () => {
+        // Let the navigation happen naturally, the new page will set its own active state
+        console.log('Navegando a:', link.getAttribute('href'));
+      });
+    });
+  }
+
+  // ===== INICIALIZACIÓN DE UTILIDADES UX =====
+  // Estas funciones globales permiten usar los componentes ConfirmDialog y ToastNotifications
+  // desde cualquier página que use este layout
+  
+  function initializeUxUtils() {
+    // Verificar que las funciones globales de los componentes estén disponibles
+    if (typeof window.showConfirmDialog !== 'function') {
+      console.error('SimpleAdminLayout: showConfirmDialog no está disponible');
+      return;
+    }
+    
+    if (typeof window.showToast !== 'function') {
+      console.error('SimpleAdminLayout: showToast no está disponible');
+      return;
+    }
+    
+    // Crear objeto global de utilidades UX
+    window.uxUtils = {
+      // Mostrar diálogo de confirmación para acciones peligrosas
+      confirmDangerousAction: async (options = {}) => {
+        return await window.showConfirmDialog({
+          type: 'danger',
+          title: options.title || '¿Estás seguro?',
+          message: options.message || 'Esta acción no se puede deshacer.',
+          confirmText: options.confirmText || 'Confirmar',
+          cancelText: options.cancelText || 'Cancelar'
+        });
+      },
+      
+      // Mostrar diálogo de confirmación genérico
+      confirm: async (options = {}) => {
+        return await window.showConfirmDialog({
+          type: options.type || 'warning',
+          title: options.title || '¿Continuar?',
+          message: options.message || '¿Deseas continuar con esta acción?',
+          confirmText: options.confirmText || 'Confirmar',
+          cancelText: options.cancelText || 'Cancelar'
+        });
+      },
+      
+      // Ejecutar función con indicador de carga
+      withLoading: async (fn, options = {}) => {
+        const globalLoading = document.getElementById('global-loading');
+        
+        try {
+          // Mostrar loading si se solicita
+          if (options.showGlobal && globalLoading) {
+            globalLoading.classList.remove('hidden');
+          }
+          
+          // Ejecutar función
+          const result = await fn();
+          
+          // Mostrar mensaje de éxito si se proporciona
+          if (options.successMessage && window.showSuccessToast) {
+            window.showSuccessToast(options.successMessage);
+          }
+          
+          return result;
+        } catch (error) {
+          // Mostrar mensaje de error si se proporciona
+          if (options.errorMessage && window.showErrorToast) {
+            window.showErrorToast(options.errorMessage);
+          }
+          throw error;
+        } finally {
+          // Ocultar loading
+          if (globalLoading) {
+            globalLoading.classList.add('hidden');
+          }
+        }
+      },
+      
+      // Manejar errores de API de forma consistente
+      handleApiError: (error, action = 'realizar la operación') => {
+        console.error(`Error al ${action}:`, error);
+        const message = error.message || `Error al ${action}`;
+        if (window.showErrorToast) {
+          window.showErrorToast(message);
+        }
+      }
+    };
+    
+    console.log('SimpleAdminLayout: window.uxUtils inicializado correctamente');
+  }
+  
+  // Inicializar uxUtils después de que los componentes estén listos
+  // Usar un pequeño delay para asegurar que los scripts de los componentes se ejecuten primero
+  setTimeout(() => {
+    initializeUxUtils();
+  }, 100);
+</script>

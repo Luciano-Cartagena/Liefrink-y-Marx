@@ -1,0 +1,246 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  role      String   @default("TECH") // ADMIN, SUPERVISOR_TECNICO, TECH
+  password  String
+  phone     String?
+  avatar    String?
+  numeroTecnico String? // Número de técnico (ej: "024")
+  status    String   @default("active") // active, inactive, suspended
+  lastLogin DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relaciones
+  assignedReclamos Reclamo[] @relation("AssignedReclamos")
+  createdReclamos  Reclamo[] @relation("CreatedReclamos")
+  assignedOrders   Order[]   @relation("AssignedOrders")
+  assignedMantenimientos Mantenimiento[] @relation("AssignedMantenimientos")
+
+  @@map("users")
+}
+
+model Client {
+  id            String   @id @default(cuid())
+  name          String   // Nombre de la empresa
+  email         String   @unique
+  phone         String?
+  mobile        String?  // Celular
+  company       String?  // Campo legacy, usar 'name' para empresa
+  address       String?
+  city          String?
+  state         String?
+  zipCode       String?
+  country       String?  @default("Argentina")
+  contactPerson String?
+  contactoTelefono String? // Teléfono del contacto de referencia
+  contactoCelular String?  // Celular del contacto de referencia
+  notes         String?
+  
+  // Información técnica de la central (DEPRECATED - usar centrales)
+  tipoCentral   String?  // @deprecated - usar centrales
+  submodelo     String?  // @deprecated - usar centrales
+  
+  // Mantenimiento (NUEVO SISTEMA)
+  frecuenciaMantenimiento String? // null, "SEMANAL", "QUINCENAL", "MENSUAL", "BIMESTRAL", "TRIMESTRAL", "CUATRIMESTRAL"
+  diaPreferidoMantenimiento Int? // 0-6 para semanal (0=Domingo), 1-31 para otros
+  mesInicioMantenimiento Int? @default(1) // 1-12, mes de inicio para bimestral+
+  ultimoMantenimientoGenerado DateTime? // Última vez que se generó mantenimiento
+  fechaCambioFrecuencia DateTime? // Cuando se cambió la configuración
+  
+  // Mantenimiento (DEPRECADO - mantener por compatibilidad)
+  tieneMantenimiento Boolean @default(false) // @deprecated - usar frecuenciaMantenimiento
+  
+  status        String   @default("active") // active, inactive, suspended
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // Relaciones
+  reclamos      Reclamo[]
+  orders        Order[]
+  mantenimientos Mantenimiento[]
+  centrales     ClienteCentral[]
+
+  @@map("clients")
+}
+
+model TipoCentral {
+  id          String   @id @default(cuid())
+  nombre      String   @unique // "H2020", "YEASTAR", "PANASONIC"
+  descripcion String?
+  submodelos  String   // JSON array: ["M", "IXP", "Pro", "Lite"]
+  activo      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // Relaciones
+  clienteCentrales ClienteCentral[]
+  
+  @@map("tipos_central")
+}
+
+model ClienteCentral {
+  id              String   @id @default(cuid())
+  clientId        String
+  tipoCentralId   String
+  submodelo       String?
+  numeroSerie     String?
+  ubicacion       String?  // Ej: "Oficina Principal", "Sucursal Norte"
+  observaciones   String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  // Relaciones
+  client        Client       @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  tipoCentral   TipoCentral  @relation(fields: [tipoCentralId], references: [id])
+  
+  @@map("cliente_centrales")
+}
+
+model Reclamo {
+  id          String   @id @default(cuid())
+  numero      String   @unique // Número correlativo del reclamo
+  
+  // Cliente
+  clientId    String
+  
+  // Tipo de servicio
+  esMantenimiento Boolean @default(false) // true = mantenimiento automático, false = reclamo manual
+  
+  // Información técnica (puede venir del cliente)
+  tipoCentral String?  // H2020, YEASTAR, PANASONIC
+  submodelo   String?  // M, IXP, S20, S100, HTS32, etc.
+  
+  // Información del reclamo
+  quienReclamo        String   // Quién hizo el reclamo
+  telefonoContacto    String   // Teléfono de contacto
+  medioReclamo        String   // TELEFONICO, CORREO_ELECTRONICO
+  descripcionProblema String   // Descripción del problema
+  observaciones       String?  // Observaciones adicionales
+  
+  // Gestión del trabajo
+  tecnicoAsignado String?  // ID del técnico asignado
+  urgencia        String   @default("MEDIA") // BAJA, MEDIA, ALTA, CRITICA
+  fechaPedido     DateTime @default(now())
+  fechaResolucion DateTime?
+  estado          String   @default("PENDIENTE") // PENDIENTE, EN_PROCESO, RESUELTO, CANCELADO
+  
+  // Comprobante de servicio
+  numeroRemito    String?  // Número de remito (ej: "00002296")
+  
+  // Auditoría
+  creadoPor   String?  // ID del supervisor que creó el reclamo (nullable para permitir eliminar usuarios)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relaciones
+  client      Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  assignedTechnician User? @relation("AssignedReclamos", fields: [tecnicoAsignado], references: [id], onDelete: SetNull)
+  createdBy   User?    @relation("CreatedReclamos", fields: [creadoPor], references: [id], onDelete: SetNull)
+  relatedOrder Order? @relation("ReclamoOrder")
+
+  @@map("reclamos")
+}
+
+model Mantenimiento {
+  id          String   @id @default(cuid())
+  clientId    String
+  
+  // Programación
+  mes         String   // "2024-01", "2024-02"
+  fechaProgramada DateTime
+  fechaRealizada  DateTime?
+  
+  // Gestión
+  estado      String   @default("PENDIENTE") // PENDIENTE, REALIZADO, CANCELADO
+  tecnicoAsignado String? // ID del técnico asignado
+  
+  // Trabajo realizado
+  descripcionTrabajo String?
+  observaciones      String?
+  numeroRemito       String? // Número de remito (ej: "00002296")
+  
+  // Auditoría
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relaciones
+  client      Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  assignedTechnician User? @relation("AssignedMantenimientos", fields: [tecnicoAsignado], references: [id], onDelete: SetNull)
+
+  @@map("mantenimientos")
+}
+
+model Order {
+  id          String   @id @default(cuid())
+  clientId    String
+  title       String
+  description String?
+  items       String   // JSON string de items de la orden
+  subtotal    Float
+  tax         Float    @default(0)
+  discount    Float    @default(0)
+  total       Float
+  status      String   @default("pending") // pending, processing, completed, cancelled
+  priority    String   @default("medium") // low, medium, high, urgent
+  assignedTo  String?  // ID del técnico asignado
+  dueDate     DateTime?
+  notes       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  completedAt DateTime?
+  relatedReclamoId String? @unique // Relación opcional con reclamo
+
+  // Relaciones
+  client      Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  assignedTechnician User? @relation("AssignedOrders", fields: [assignedTo], references: [id], onDelete: SetNull)
+  relatedReclamo Reclamo? @relation("ReclamoOrder", fields: [relatedReclamoId], references: [id], onDelete: SetNull)
+
+  @@map("orders")
+}
+
+model Settings {
+  id        String   @id @default("default")
+  
+  // Configuración de mantenimientos
+  diaGeneracionMantenimientos Int @default(1) // @deprecated - ahora se ejecuta diariamente
+  diasAnticipacionRecordatorio Int @default(7) // Días de anticipación para recordatorios
+  ultimaEjecucionMantenimientos DateTime? // Última ejecución del cron
+  
+  // Configuración de empresa
+  nombreEmpresa String @default("Liefrink y Marx")
+  emailNotificaciones String @default("admin@liefrinkmarx.com")
+  
+  // Auditoría
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("settings")
+}
+
+model MantenimientoLog {
+  id        String   @id @default(cuid())
+  fecha     DateTime @default(now())
+  tipo      String   // "GENERACION_EXITOSA", "ERROR", "RECUPERACION", "MANUAL"
+  clientesAfectados Int @default(0)
+  mantenimientosGenerados Int @default(0)
+  errores   String?  // JSON con errores si los hay
+  detalles  String?  // JSON con más información
+  ejecutadoPor String? // "CRON", "MANUAL", "AUTO_RECUPERACION"
+  duracionMs Int?    // Duración en milisegundos
+  
+  @@map("mantenimiento_logs")
+}

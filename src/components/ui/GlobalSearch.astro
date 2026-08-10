@@ -1,0 +1,424 @@
+---
+// Global Search Component - Ctrl+K to open
+---
+
+<!-- Search Modal -->
+<div id="globalSearchModal" class="hidden fixed inset-0 z-[100] overflow-y-auto">
+  <!-- Backdrop -->
+  <div class="fixed inset-0 bg-black bg-opacity-50 transition-opacity" id="searchBackdrop"></div>
+  
+  <!-- Modal Content -->
+  <div class="flex min-h-full items-start justify-center p-4 pt-[10vh]">
+    <div class="relative w-full max-w-2xl transform overflow-hidden rounded-xl bg-white shadow-2xl transition-all">
+      
+      <!-- Search Input -->
+      <div class="relative border-b border-gray-200">
+        <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
+          <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+          </svg>
+        </div>
+        <input
+          type="text"
+          id="globalSearchInput"
+          class="w-full border-0 bg-transparent py-4 pl-12 pr-4 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-0 text-base"
+          placeholder="Buscar clientes, servicios, usuarios..."
+          autocomplete="off"
+        />
+        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-4">
+          <kbd class="hidden sm:inline-block rounded border border-gray-200 px-2 py-1 text-xs text-gray-500">ESC</kbd>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div id="searchResults" class="max-h-[60vh] overflow-y-auto p-2">
+        <!-- Empty State -->
+        <div id="searchEmptyState" class="py-12 text-center">
+          <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+          </svg>
+          <p class="mt-4 text-sm text-gray-500">Escribe para buscar...</p>
+          <p class="mt-1 text-xs text-gray-400">Clientes, servicios, usuarios y más</p>
+        </div>
+
+        <!-- No Results -->
+        <div id="searchNoResults" class="hidden py-12 text-center">
+          <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          <p class="mt-4 text-sm text-gray-500">No se encontraron resultados</p>
+          <p class="mt-1 text-xs text-gray-400">Intenta con otros términos de búsqueda</p>
+        </div>
+
+        <!-- Results Container -->
+        <div id="searchResultsList" class="hidden space-y-1">
+          <!-- Results will be inserted here -->
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="border-t border-gray-200 bg-gray-50 px-4 py-3">
+        <div class="flex items-center justify-between text-xs text-gray-500">
+          <div class="flex items-center gap-4">
+            <span class="flex items-center gap-1">
+              <kbd class="rounded border border-gray-300 bg-white px-1.5 py-0.5">↑</kbd>
+              <kbd class="rounded border border-gray-300 bg-white px-1.5 py-0.5">↓</kbd>
+              <span>navegar</span>
+            </span>
+            <span class="flex items-center gap-1">
+              <kbd class="rounded border border-gray-300 bg-white px-1.5 py-0.5">↵</kbd>
+              <span>abrir</span>
+            </span>
+          </div>
+          <span id="searchResultsCount" class="hidden"></span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Smooth transitions */
+  #globalSearchModal {
+    animation: fadeIn 0.2s ease-out;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* Result item hover effect */
+  .search-result-item {
+    transition: all 0.15s ease;
+  }
+
+  .search-result-item:hover,
+  .search-result-item.selected {
+    background-color: #eff6ff;
+    border-color: #3b82f6;
+  }
+
+  /* Custom scrollbar */
+  #searchResults::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  #searchResults::-webkit-scrollbar-track {
+    background: #f1f5f9;
+  }
+
+  #searchResults::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+  }
+
+  #searchResults::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+  }
+</style>
+
+<script>
+  class GlobalSearch {
+    constructor() {
+      this.modal = document.getElementById('globalSearchModal');
+      this.input = document.getElementById('globalSearchInput');
+      this.resultsContainer = document.getElementById('searchResultsList');
+      this.emptyState = document.getElementById('searchEmptyState');
+      this.noResults = document.getElementById('searchNoResults');
+      this.resultsCount = document.getElementById('searchResultsCount');
+      this.backdrop = document.getElementById('searchBackdrop');
+      
+      this.searchTimeout = null;
+      this.selectedIndex = -1;
+      this.results = [];
+      
+      this.init();
+    }
+
+    init() {
+      // Keyboard shortcut: Ctrl+K or Cmd+K
+      document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+          e.preventDefault();
+          this.open();
+        }
+        
+        // ESC to close
+        if (e.key === 'Escape' && !this.modal.classList.contains('hidden')) {
+          this.close();
+        }
+      });
+
+      // Close on backdrop click
+      this.backdrop?.addEventListener('click', () => this.close());
+
+      // Search input
+      this.input?.addEventListener('input', (e) => {
+        clearTimeout(this.searchTimeout);
+        const query = e.target.value.trim();
+        
+        if (query.length < 2) {
+          this.showEmptyState();
+          return;
+        }
+
+        this.searchTimeout = setTimeout(() => {
+          this.performSearch(query);
+        }, 300);
+      });
+
+      // Keyboard navigation
+      this.input?.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          this.selectNext();
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          this.selectPrevious();
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          this.openSelected();
+        }
+      });
+    }
+
+    open() {
+      this.modal?.classList.remove('hidden');
+      this.input?.focus();
+      this.input.value = '';
+      this.showEmptyState();
+    }
+
+    close() {
+      this.modal?.classList.add('hidden');
+      this.input.value = '';
+      this.selectedIndex = -1;
+      this.results = [];
+    }
+
+    showEmptyState() {
+      this.emptyState?.classList.remove('hidden');
+      this.noResults?.classList.add('hidden');
+      this.resultsContainer?.classList.add('hidden');
+      this.resultsCount?.classList.add('hidden');
+    }
+
+    showNoResults() {
+      this.emptyState?.classList.add('hidden');
+      this.noResults?.classList.remove('hidden');
+      this.resultsContainer?.classList.add('hidden');
+      this.resultsCount?.classList.add('hidden');
+    }
+
+    async performSearch(query) {
+      try {
+        const token = localStorage.getItem('auth_token');
+        if (!token) return;
+
+        // Search in parallel
+        const [clients, servicios, users] = await Promise.all([
+          this.searchClients(query, token),
+          this.searchServicios(query, token),
+          this.searchUsers(query, token)
+        ]);
+
+        this.results = [
+          ...clients.map(c => ({ ...c, type: 'client' })),
+          ...servicios.map(s => ({ ...s, type: 'servicio' })),
+          ...users.map(u => ({ ...u, type: 'user' }))
+        ];
+
+        if (this.results.length === 0) {
+          this.showNoResults();
+        } else {
+          this.renderResults();
+        }
+      } catch (error) {
+        console.error('Error en búsqueda:', error);
+      }
+    }
+
+    async searchClients(query, token) {
+      try {
+        const response = await fetch(`http://localhost:3000/clients?search=${encodeURIComponent(query)}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const result = await response.json();
+        return result.success ? result.data.slice(0, 5) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    async searchServicios(query, token) {
+      try {
+        const response = await fetch(`http://localhost:3000/reclamos?search=${encodeURIComponent(query)}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const result = await response.json();
+        return result.success ? result.data.slice(0, 5) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    async searchUsers(query, token) {
+      try {
+        const response = await fetch(`http://localhost:3000/users?search=${encodeURIComponent(query)}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const result = await response.json();
+        return result.success ? result.data.slice(0, 5) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    renderResults() {
+      this.emptyState?.classList.add('hidden');
+      this.noResults?.classList.add('hidden');
+      this.resultsContainer?.classList.remove('hidden');
+      this.resultsCount?.classList.remove('hidden');
+      
+      this.resultsCount.textContent = `${this.results.length} resultado${this.results.length !== 1 ? 's' : ''}`;
+
+      const groupedResults = {
+        client: this.results.filter(r => r.type === 'client'),
+        servicio: this.results.filter(r => r.type === 'servicio'),
+        user: this.results.filter(r => r.type === 'user')
+      };
+
+      let html = '';
+
+      if (groupedResults.client.length > 0) {
+        html += this.renderGroup('Clientes', groupedResults.client, '👤');
+      }
+
+      if (groupedResults.servicio.length > 0) {
+        html += this.renderGroup('Servicios', groupedResults.servicio, '🎫');
+      }
+
+      if (groupedResults.user.length > 0) {
+        html += this.renderGroup('Usuarios', groupedResults.user, '👥');
+      }
+
+      this.resultsContainer.innerHTML = html;
+      this.selectedIndex = -1;
+    }
+
+    renderGroup(title, items, icon) {
+      return `
+        <div class="mb-3">
+          <div class="px-3 py-2 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+            ${icon} ${title}
+          </div>
+          ${items.map((item, index) => this.renderItem(item, index)).join('')}
+        </div>
+      `;
+    }
+
+    renderItem(item, index) {
+      const globalIndex = this.results.indexOf(item);
+      
+      if (item.type === 'client') {
+        return `
+          <a href="/admin/clients" 
+             data-index="${globalIndex}"
+             class="search-result-item block rounded-lg border border-transparent px-3 py-2 cursor-pointer">
+            <div class="font-medium text-gray-900">${this.escapeHtml(item.name)}</div>
+            <div class="text-sm text-gray-500">${this.escapeHtml(item.email || '')}</div>
+          </a>
+        `;
+      }
+
+      if (item.type === 'servicio') {
+        return `
+          <a href="/admin/servicios" 
+             data-index="${globalIndex}"
+             class="search-result-item block rounded-lg border border-transparent px-3 py-2 cursor-pointer">
+            <div class="font-medium text-gray-900">${this.escapeHtml(item.numero || '')}</div>
+            <div class="text-sm text-gray-500">${this.escapeHtml(item.descripcionProblema || '').substring(0, 60)}...</div>
+          </a>
+        `;
+      }
+
+      if (item.type === 'user') {
+        return `
+          <a href="/admin/users" 
+             data-index="${globalIndex}"
+             class="search-result-item block rounded-lg border border-transparent px-3 py-2 cursor-pointer">
+            <div class="font-medium text-gray-900">${this.escapeHtml(item.name)}</div>
+            <div class="text-sm text-gray-500">${this.escapeHtml(item.email)} • ${item.role}</div>
+          </a>
+        `;
+      }
+
+      return '';
+    }
+
+    selectNext() {
+      if (this.results.length === 0) return;
+      
+      this.selectedIndex = Math.min(this.selectedIndex + 1, this.results.length - 1);
+      this.updateSelection();
+    }
+
+    selectPrevious() {
+      if (this.results.length === 0) return;
+      
+      this.selectedIndex = Math.max(this.selectedIndex - 1, 0);
+      this.updateSelection();
+    }
+
+    updateSelection() {
+      const items = this.resultsContainer?.querySelectorAll('.search-result-item');
+      items?.forEach((item, index) => {
+        if (index === this.selectedIndex) {
+          item.classList.add('selected');
+          item.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        } else {
+          item.classList.remove('selected');
+        }
+      });
+    }
+
+    openSelected() {
+      if (this.selectedIndex >= 0 && this.selectedIndex < this.results.length) {
+        const item = this.results[this.selectedIndex];
+        this.navigateTo(item);
+      }
+    }
+
+    navigateTo(item) {
+      if (item.type === 'client') {
+        window.location.href = '/admin/clients';
+      } else if (item.type === 'servicio') {
+        window.location.href = '/admin/servicios';
+      } else if (item.type === 'user') {
+        window.location.href = '/admin/users';
+      }
+      this.close();
+    }
+
+    escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+  }
+
+  // Initialize when DOM is ready
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      window.globalSearch = new GlobalSearch();
+    });
+  } else {
+    window.globalSearch = new GlobalSearch();
+  }
+</script>

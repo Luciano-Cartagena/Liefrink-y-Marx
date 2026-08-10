@@ -1,10 +1,21 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import HeroSlider from "../components/HeroSlider.astro";
+import HeroSlider from "../components/sections/HeroSlider.astro";
+import Services from "../components/sections/Services.astro";
+import About from "../components/sections/About.astro";
+import Brands from "../components/sections/Brands.astro";
+import ReclamoForm from "../components/sections/ReclamoForm.astro";
+import Contact from "../components/sections/Contact.astro";
 ---
 
-<Layout title="Liefrink y Marx - Soluciones Tecnológicas"
-        description="Descubre las mejores soluciones de voz y datos con Liefrink y Marx. Productos innovadores y servicios de calidad para tu negocio.">
+<Layout 
+  title="Liefrink y Marx - Soluciones Tecnológicas | Voz y Datos para Empresas"
+  description="Especialistas en soluciones de voz y datos para empresas. Más de 20 años de experiencia. PBX, redes, seguridad IT y soporte técnico 24/7. Consulta gratuita."
 >
     <HeroSlider />
+    <Services />
+    <About />
+    <Brands />
+    <ReclamoForm />
+    <Contact />
 </Layout>

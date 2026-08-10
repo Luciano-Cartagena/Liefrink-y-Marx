@@ -1,0 +1,305 @@
+---
+export interface Props {
+  client?: any;
+}
+
+const { client } = Astro.props;
+
+const frecuenciaActual = client?.frecuenciaMantenimiento || '';
+const diaPreferido = client?.diaPreferidoMantenimiento || 1;
+const mesInicio = client?.mesInicioMantenimiento || 1;
+---
+
+<div class="border-t pt-6">
+  <h4 class="text-lg font-medium text-gray-900 mb-4">Configuración de Mantenimiento</h4>
+  
+  <div class="space-y-4">
+    <!-- Frecuencia de Mantenimiento -->
+    <div>
+      <label class="block text-sm font-medium text-gray-700 mb-3">
+        Frecuencia de Mantenimiento
+      </label>
+      
+      <div class="space-y-2">
+        <label class="flex items-center p-3 border rounded-md hover:bg-gray-50 cursor-pointer transition-colors">
+          <input 
+            type="radio" 
+            name="frecuenciaMantenimiento" 
+            value="" 
+            checked={!frecuenciaActual}
+            class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+          >
+          <span class="ml-3 text-sm text-gray-700">Sin mantenimiento</span>
+        </label>
+        
+        <label class="flex items-center p-3 border rounded-md hover:bg-gray-50 cursor-pointer transition-colors">
+          <input 
+            type="radio" 
+            name="frecuenciaMantenimiento" 
+            value="SEMANAL" 
+            checked={frecuenciaActual === 'SEMANAL'}
+            class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+          >
+          <span class="ml-3 text-sm text-gray-700">🔄 Semanal</span>
+        </label>
+        
+        <label class="flex items-center p-3 border rounded-md hover:bg-gray-50 cursor-pointer transition-colors">
+          <input 
+            type="radio" 
+            name="frecuenciaMantenimiento" 
+            value="QUINCENAL" 
+            checked={frecuenciaActual === 'QUINCENAL'}
+            class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+          >
+          <span class="ml-3 text-sm text-gray-700">📅 Quincenal (2 veces al mes)</span>
+        </label>
+        
+        <label class="flex items-center p-3 border rounded-md hover:bg-gray-50 cursor-pointer transition-colors">
+          <input 
+            type="radio" 
+            name="frecuenciaMantenimiento" 
+            value="MENSUAL" 
+            checked={frecuenciaActual === 'MENSUAL'}
+            class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+          >
+          <span class="ml-3 text-sm text-gray-700">📆 Mensual</span>
+        </label>
+        
+        <label class="flex items-center p-3 border rounded-md hover:bg-gray-50 cursor-pointer transition-colors">
+          <input 
+            type="radio" 
+            name="frecuenciaMantenimiento" 
+            value="BIMESTRAL" 
+            checked={frecuenciaActual === 'BIMESTRAL'}
+            class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+          >
+          <span class="ml-3 text-sm text-gray-700">📊 Bimestral (cada 2 meses)</span>
+        </label>
+        
+        <label class="flex items-center p-3 border rounded-md hover:bg-gray-50 cursor-pointer transition-colors">
+          <input 
+            type="radio" 
+            name="frecuenciaMantenimiento" 
+            value="TRIMESTRAL" 
+            checked={frecuenciaActual === 'TRIMESTRAL'}
+            class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+          >
+          <span class="ml-3 text-sm text-gray-700">📈 Trimestral (cada 3 meses)</span>
+        </label>
+        
+        <label class="flex items-center p-3 border rounded-md hover:bg-gray-50 cursor-pointer transition-colors">
+          <input 
+            type="radio" 
+            name="frecuenciaMantenimiento" 
+            value="CUATRIMESTRAL" 
+            checked={frecuenciaActual === 'CUATRIMESTRAL'}
+            class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+          >
+          <span class="ml-3 text-sm text-gray-700">📉 Cuatrimestral (cada 4 meses)</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Configuración específica por frecuencia -->
+    <div id="configFrecuencia" class="hidden">
+      <div class="bg-blue-50 border border-blue-200 rounded-md p-4">
+        <h5 class="text-sm font-medium text-blue-900 mb-3">Configuración de Frecuencia</h5>
+        
+        <!-- Para SEMANAL -->
+        <div id="configSemanal" class="hidden">
+          <label for="diaSemana" class="block text-sm font-medium text-gray-700 mb-2">
+            Día de la semana
+          </label>
+          <select 
+            id="diaSemana" 
+            name="diaPreferidoMantenimiento" 
+            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+          >
+            <option value="1" selected={diaPreferido === 1}>Lunes</option>
+            <option value="2" selected={diaPreferido === 2}>Martes</option>
+            <option value="3" selected={diaPreferido === 3}>Miércoles</option>
+            <option value="4" selected={diaPreferido === 4}>Jueves</option>
+            <option value="5" selected={diaPreferido === 5}>Viernes</option>
+            <option value="6" selected={diaPreferido === 6}>Sábado</option>
+            <option value="0" selected={diaPreferido === 0}>Domingo</option>
+          </select>
+          <p class="text-xs text-gray-600 mt-1">
+            ℹ️ Se generará todos los <span id="diaSemanaTexto">lunes</span>
+          </p>
+        </div>
+
+        <!-- Para QUINCENAL -->
+        <div id="configQuincenal" class="hidden">
+          <label for="diaQuincenal" class="block text-sm font-medium text-gray-700 mb-2">
+            Día base del mes (1-15)
+          </label>
+          <select 
+            id="diaQuincenal" 
+            name="diaPreferidoMantenimiento" 
+            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+          >
+            {Array.from({ length: 15 }, (_, i) => i + 1).map(dia => (
+              <option value={dia} selected={diaPreferido === dia}>Día {dia}</option>
+            ))}
+          </select>
+          <p class="text-xs text-gray-600 mt-1">
+            ℹ️ Se generará el día <span id="diaQuincenalTexto">{diaPreferido}</span> y el día <span id="diaQuincenalTexto2">{diaPreferido + 15}</span> de cada mes
+          </p>
+        </div>
+
+        <!-- Para MENSUAL, BIMESTRAL, TRIMESTRAL, CUATRIMESTRAL -->
+        <div id="configMensual" class="hidden">
+          <label for="diaMensual" class="block text-sm font-medium text-gray-700 mb-2">
+            Día del mes
+          </label>
+          <select 
+            id="diaMensual" 
+            name="diaPreferidoMantenimiento" 
+            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+          >
+            {Array.from({ length: 31 }, (_, i) => i + 1).map(dia => (
+              <option value={dia} selected={diaPreferido === dia}>Día {dia}</option>
+            ))}
+          </select>
+          <p class="text-xs text-gray-600 mt-1" id="mensualInfo">
+            ℹ️ Se generará el día {diaPreferido} de cada mes
+          </p>
+        </div>
+
+        <!-- Para BIMESTRAL, TRIMESTRAL, CUATRIMESTRAL -->
+        <div id="configMesInicio" class="hidden mt-4">
+          <label for="mesInicio" class="block text-sm font-medium text-gray-700 mb-2">
+            Mes de inicio
+          </label>
+          <select 
+            id="mesInicio" 
+            name="mesInicioMantenimiento" 
+            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+          >
+            <option value="1" selected={mesInicio === 1}>Enero</option>
+            <option value="2" selected={mesInicio === 2}>Febrero</option>
+            <option value="3" selected={mesInicio === 3}>Marzo</option>
+            <option value="4" selected={mesInicio === 4}>Abril</option>
+            <option value="5" selected={mesInicio === 5}>Mayo</option>
+            <option value="6" selected={mesInicio === 6}>Junio</option>
+            <option value="7" selected={mesInicio === 7}>Julio</option>
+            <option value="8" selected={mesInicio === 8}>Agosto</option>
+            <option value="9" selected={mesInicio === 9}>Septiembre</option>
+            <option value="10" selected={mesInicio === 10}>Octubre</option>
+            <option value="11" selected={mesInicio === 11}>Noviembre</option>
+            <option value="12" selected={mesInicio === 12}>Diciembre</option>
+          </select>
+          <p class="text-xs text-gray-600 mt-1" id="mesInicioInfo">
+            ℹ️ Información sobre los meses de generación
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ayuda -->
+    <div class="bg-gray-50 border border-gray-200 rounded-md p-4">
+      <h5 class="text-sm font-medium text-gray-900 mb-2">ℹ️ ¿Cómo funciona?</h5>
+      <ul class="text-xs text-gray-600 space-y-1">
+        <li>• <strong>Semanal:</strong> Se genera todos los [día elegido] de cada semana</li>
+        <li>• <strong>Quincenal:</strong> Se genera 2 veces al mes (día X y día X+15)</li>
+        <li>• <strong>Mensual:</strong> Se genera el día [X] de cada mes</li>
+        <li>• <strong>Bimestral:</strong> Se genera cada 2 meses en el día configurado</li>
+        <li>• <strong>Trimestral:</strong> Se genera cada 3 meses en el día configurado</li>
+        <li>• <strong>Cuatrimestral:</strong> Se genera cada 4 meses en el día configurado</li>
+      </ul>
+      <p class="text-xs text-gray-500 mt-2">
+        Los mantenimientos se generan automáticamente a las 6:00 AM todos los días.
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Manejar cambios en la frecuencia
+  const radioButtons = document.querySelectorAll('input[name="frecuenciaMantenimiento"]');
+  const configFrecuencia = document.getElementById('configFrecuencia');
+  const configSemanal = document.getElementById('configSemanal');
+  const configQuincenal = document.getElementById('configQuincenal');
+  const configMensual = document.getElementById('configMensual');
+  const configMesInicio = document.getElementById('configMesInicio');
+
+  function actualizarConfiguracion() {
+    const frecuenciaSeleccionada = document.querySelector('input[name="frecuenciaMantenimiento"]:checked')?.value;
+    
+    // Ocultar todas las configuraciones
+    configFrecuencia?.classList.add('hidden');
+    configSemanal?.classList.add('hidden');
+    configQuincenal?.classList.add('hidden');
+    configMensual?.classList.add('hidden');
+    configMesInicio?.classList.add('hidden');
+    
+    if (!frecuenciaSeleccionada) return;
+    
+    // Mostrar configuración según frecuencia
+    configFrecuencia?.classList.remove('hidden');
+    
+    switch (frecuenciaSeleccionada) {
+      case 'SEMANAL':
+        configSemanal?.classList.remove('hidden');
+        break;
+        
+      case 'QUINCENAL':
+        configQuincenal?.classList.remove('hidden');
+        break;
+        
+      case 'MENSUAL':
+        configMensual?.classList.remove('hidden');
+        actualizarInfoMensual('mensual');
+        break;
+        
+      case 'BIMESTRAL':
+        configMensual?.classList.remove('hidden');
+        configMesInicio?.classList.remove('hidden');
+        actualizarInfoMensual('bimestral');
+        break;
+        
+      case 'TRIMESTRAL':
+        configMensual?.classList.remove('hidden');
+        configMesInicio?.classList.remove('hidden');
+        actualizarInfoMensual('trimestral');
+        break;
+        
+      case 'CUATRIMESTRAL':
+        configMensual?.classList.remove('hidden');
+        configMesInicio?.classList.remove('hidden');
+        actualizarInfoMensual('cuatrimestral');
+        break;
+    }
+  }
+
+  function actualizarInfoMensual(tipo: string) {
+    const mensualInfo = document.getElementById('mensualInfo');
+    const diaMensual = document.getElementById('diaMensual') as HTMLSelectElement;
+    const dia = diaMensual?.value || '1';
+    
+    if (!mensualInfo) return;
+    
+    switch (tipo) {
+      case 'mensual':
+        mensualInfo.textContent = `ℹ️ Se generará el día ${dia} de cada mes`;
+        break;
+      case 'bimestral':
+        mensualInfo.textContent = `ℹ️ Se generará el día ${dia} cada 2 meses`;
+        break;
+      case 'trimestral':
+        mensualInfo.textContent = `ℹ️ Se generará el día ${dia} cada 3 meses`;
+        break;
+      case 'cuatrimestral':
+        mensualInfo.textContent = `ℹ️ Se generará el día ${dia} cada 4 meses`;
+        break;
+    }
+  }
+
+  // Event listeners
+  radioButtons.forEach(radio => {
+    radio.addEventListener('change', actualizarConfiguracion);
+  });
+
+  // Actualizar al cargar
+  actualizarConfiguracion();
+</script>

@@ -1,0 +1,36 @@
+---
+// Wrapper para secciones de la landing
+interface Props {
+  id?: string;
+  class?: string;
+  background?: 'white' | 'gray' | 'blue';
+  padding?: 'sm' | 'md' | 'lg' | 'xl';
+}
+
+const { 
+  id,
+  class: className = '',
+  background = 'white',
+  padding = 'lg'
+} = Astro.props;
+
+const backgrounds = {
+  white: 'bg-white',
+  gray: 'bg-gray-50',
+  blue: 'bg-blue-50'
+};
+
+const paddings = {
+  sm: 'py-8',
+  md: 'py-12',
+  lg: 'py-16',
+  xl: 'py-20'
+};
+---
+
+<section 
+  id={id}
+  class={`${backgrounds[background]} ${paddings[padding]} ${className}`}
+>
+  <slot />
+</section>

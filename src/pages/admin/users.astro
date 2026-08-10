@@ -1,0 +1,517 @@
+---
+import SimpleAdminLayout from '../../layouts/SimpleAdminLayout.astro';
+import StatusMessages from '../../components/admin/StatusMessages.astro';
+import CrudModal from '../../components/admin/CrudModal.astro';
+import DataTable from '../../components/admin/DataTable.astro';
+---
+
+<SimpleAdminLayout title="Gestión de Usuarios">
+  
+  <div class="space-y-6">
+    
+    <!-- Header -->
+    <div class="flex justify-between items-center">
+      <div>
+        <h1 class="text-2xl font-bold text-gray-900">Usuarios</h1>
+        <p class="text-gray-600">Gestiona los usuarios del sistema y sus roles</p>
+      </div>
+      <button 
+        id="newBtn"
+        class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors"
+      >
+        + Nuevo Usuario
+      </button>
+    </div>
+
+    <!-- Status Messages -->
+    <StatusMessages />
+
+    <!-- Content Area -->
+    <div class="bg-white rounded-lg shadow p-6">
+      
+      <!-- Data Table -->
+      <DataTable 
+        id="dataTable" 
+        emptyMessage="No hay usuarios registrados"
+        emptyButtonText="Agregar Primer Usuario"
+      >
+        <tr slot="header">
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Usuario</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Rol</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Estado</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Último Acceso</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Acciones</th>
+        </tr>
+      </DataTable>
+
+    </div>
+
+  </div>
+
+  <!-- Modal -->
+  <CrudModal id="modal" title="Nuevo Usuario">
+    <form id="form" class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Nombre *</label>
+        <input 
+          type="text" 
+          name="name" 
+          required 
+          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+          placeholder="Nombre completo del usuario"
+        >
+        <div class="hidden text-red-600 text-sm mt-1" data-error="name"></div>
+      </div>
+      
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Email *</label>
+        <input 
+          type="email" 
+          name="email" 
+          required 
+          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+          placeholder="email@ejemplo.com"
+        >
+        <div class="hidden text-red-600 text-sm mt-1" data-error="email"></div>
+      </div>
+      
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Teléfono</label>
+        <input 
+          type="tel" 
+          name="phone" 
+          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+          placeholder="+54 11 1234-5678"
+        >
+        <div class="hidden text-red-600 text-sm mt-1" data-error="phone"></div>
+      </div>
+      
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Rol *</label>
+          <select 
+            name="role" 
+            required
+            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+          >
+            <option value="">Seleccionar rol...</option>
+            <option value="ADMIN">Administrador</option>
+            <option value="SUPERVISOR_TECNICO">Supervisor Técnico</option>
+            <option value="TECH">Técnico</option>
+          </select>
+          <div class="hidden text-red-600 text-sm mt-1" data-error="role"></div>
+        </div>
+        
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Estado</label>
+          <select 
+            name="status" 
+            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+          >
+            <option value="active">Activo</option>
+            <option value="inactive">Inactivo</option>
+            <option value="suspended">Suspendido</option>
+          </select>
+          <div class="hidden text-red-600 text-sm mt-1" data-error="status"></div>
+        </div>
+      </div>
+      
+      <!-- Número de Técnico (solo para TECH y SUPERVISOR_TECNICO) -->
+      <div id="numeroTecnicoSection" class="hidden">
+        <label class="block text-sm font-medium text-gray-700 mb-1">Número de Técnico *</label>
+        <input 
+          type="text" 
+          name="numeroTecnico" 
+          placeholder="Ej: 024"
+          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+        >
+        <div class="hidden text-red-600 text-sm mt-1" data-error="numeroTecnico"></div>
+        <p class="text-xs text-gray-500 mt-1">Número único del técnico (requerido para técnicos y supervisores)</p>
+      </div>
+      
+      <div id="passwordSection">
+        <label class="block text-sm font-medium text-gray-700 mb-1">Contraseña *</label>
+        <input 
+          type="password" 
+          name="password" 
+          required 
+          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+          placeholder="Mínimo 6 caracteres"
+          minlength="6"
+        >
+        <div class="hidden text-red-600 text-sm mt-1" data-error="password"></div>
+        <p class="text-xs text-gray-500 mt-1">La contraseña debe tener al menos 6 caracteres</p>
+      </div>
+    </form>
+  </CrudModal>
+
+</SimpleAdminLayout>
+
+<script>
+  import { CrudManager, escapeHtml, formatDateTime } from '../../lib/crudUtils.js';
+
+  // UserManager class extending CrudManager
+  class UserManager extends CrudManager {
+    constructor() {
+      super({
+        endpoint: '/users',
+        entityName: 'Usuario',
+        entityNamePlural: 'Usuarios'
+      });
+    }
+
+    validateForm(data) {
+      if (!data.name) {
+        throw new Error('El nombre es obligatorio');
+      }
+      if (!data.email) {
+        throw new Error('El email es obligatorio');
+      }
+      if (!data.role) {
+        throw new Error('Debe seleccionar un rol');
+      }
+      if (!this.editingId && !data.password) {
+        throw new Error('La contraseña es obligatoria');
+      }
+      if (data.password && data.password.length < 6) {
+        throw new Error('La contraseña debe tener al menos 6 caracteres');
+      }
+      if ((data.role === 'TECH' || data.role === 'SUPERVISOR_TECNICO') && !data.numeroTecnico) {
+        throw new Error('El número de técnico es obligatorio para técnicos y supervisores');
+      }
+    }
+
+    populateForm(item) {
+      if (!item || !this.elements.form) return;
+      
+      this.elements.form.name.value = item.name || '';
+      this.elements.form.email.value = item.email || '';
+      this.elements.form.phone.value = item.phone || '';
+      this.elements.form.role.value = item.role || '';
+      this.elements.form.status.value = item.status || 'active';
+      this.elements.form.numeroTecnico.value = item.numeroTecnico || '';
+      
+      // Show/hide numeroTecnico based on role
+      this.toggleNumeroTecnicoField(item.role);
+      
+      // Hide password field when editing
+      const passwordSection = document.getElementById('passwordSection');
+      if (passwordSection) {
+        if (this.editingId) {
+          passwordSection.style.display = 'none';
+          this.elements.form.password.required = false;
+        } else {
+          passwordSection.style.display = 'block';
+          this.elements.form.password.required = true;
+        }
+      }
+    }
+
+    openModal(item = null) {
+      super.openModal(item);
+      
+      // Show/hide password field based on edit mode
+      const passwordSection = document.getElementById('passwordSection');
+      if (passwordSection) {
+        if (item) {
+          // Editing - hide password field
+          passwordSection.style.display = 'none';
+          this.elements.form.password.required = false;
+        } else {
+          // Creating - show password field
+          passwordSection.style.display = 'block';
+          this.elements.form.password.required = true;
+        }
+      }
+      
+      // Show/hide numeroTecnico based on role
+      const role = item ? item.role : '';
+      this.toggleNumeroTecnicoField(role);
+    }
+
+    toggleNumeroTecnicoField(role) {
+      const numeroTecnicoSection = document.getElementById('numeroTecnicoSection');
+      const numeroTecnicoInput = this.elements.form.numeroTecnico;
+      
+      if (numeroTecnicoSection && numeroTecnicoInput) {
+        if (role === 'TECH' || role === 'SUPERVISOR_TECNICO') {
+          numeroTecnicoSection.classList.remove('hidden');
+          numeroTecnicoInput.required = true;
+        } else {
+          numeroTecnicoSection.classList.add('hidden');
+          numeroTecnicoInput.required = false;
+          numeroTecnicoInput.value = '';
+        }
+      }
+    }
+
+    renderData() {
+      if (this.data.length === 0) {
+        this.showEmpty();
+        return;
+      }
+
+      this.showData();
+      
+      if (this.elements.dataTableBody) {
+        this.elements.dataTableBody.innerHTML = this.data.map(user => `
+          <tr class="hover:bg-gray-50">
+            <td class="px-6 py-4">
+              <div class="flex items-center">
+                <div class="flex-shrink-0 h-10 w-10">
+                  <div class="h-10 w-10 rounded-full bg-gray-300 flex items-center justify-center">
+                    <span class="text-sm font-medium text-gray-700">${this.getInitials(user.name)}</span>
+                  </div>
+                </div>
+                <div class="ml-4">
+                  <div class="text-sm font-medium text-gray-900">${escapeHtml(user.name)}</div>
+                  ${user.phone ? `<div class="text-sm text-gray-500">${escapeHtml(user.phone)}</div>` : ''}
+                  ${user.numeroTecnico ? `<div class="text-sm text-blue-600">Técnico #${escapeHtml(user.numeroTecnico)}</div>` : ''}
+                </div>
+              </div>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+              ${escapeHtml(user.email)}
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              <span class="px-2 py-1 text-xs rounded-full ${this.getRoleClass(user.role)}">
+                ${this.getRoleText(user.role)}
+              </span>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              <span class="px-2 py-1 text-xs rounded-full ${this.getStatusClass(user.status)}">
+                ${this.getStatusText(user.status)}
+              </span>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+              ${user.lastLogin ? formatDateTime(user.lastLogin) : 'Nunca'}
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
+              <button 
+                onclick="window.userManager.editItem('${user.id}')"
+                class="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-md text-blue-700 bg-blue-100 hover:bg-blue-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-150"
+              >
+                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                </svg>
+                Editar
+              </button>
+              <button 
+                onclick="window.userManager.deleteData('${user.id}')"
+                class="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-md text-red-700 bg-red-100 hover:bg-red-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors duration-150"
+              >
+                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                </svg>
+                Eliminar
+              </button>
+            </td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    async editItem(id) {
+      try {
+        const user = this.data.find(u => u.id === id);
+        if (user) {
+          this.openModal(user);
+        } else {
+          // Fetch user from API if not in local array
+          await this.ensureAuth();
+          const response = await this.apiCall(`${this.endpoint}/${id}`);
+          if (response.success) {
+            this.openModal(response.data);
+          } else {
+            if (window.showErrorToast) {
+              window.showErrorToast('Usuario no encontrado');
+            } else {
+              this.showError('Usuario no encontrado');
+            }
+          }
+        }
+      } catch (err) {
+        if (window.uxUtils) {
+          window.uxUtils.handleApiError(err, 'cargar usuario');
+        } else {
+          this.showError('Error al cargar usuario: ' + (err instanceof Error ? err.message : String(err)));
+        }
+      }
+    }
+
+    async deleteData(id) {
+      const item = this.data.find(d => d.id === id);
+      const itemName = this.getItemName(item);
+      
+      // Usar el nuevo diálogo de confirmación elegante si está disponible
+      if (window.uxUtils && window.uxUtils.confirmDangerousAction) {
+        const confirmed = await window.uxUtils.confirmDangerousAction({
+          title: `¿Eliminar ${this.entityName.toLowerCase()}?`,
+          message: `Se eliminará permanentemente el usuario ${itemName}. Esta acción no se puede deshacer.`,
+          confirmText: 'Eliminar',
+          type: 'danger'
+        });
+
+        if (!confirmed) {
+          return;
+        }
+      } else {
+        // Fallback a confirmación nativa
+        if (!confirm(`¿Estás seguro de que quieres eliminar ${itemName}?`)) {
+          return;
+        }
+      }
+      
+      try {
+        // Usar withLoading si está disponible
+        if (window.uxUtils && window.uxUtils.withLoading) {
+          await window.uxUtils.withLoading(
+            async () => {
+              await this.ensureAuth();
+              const response = await this.apiCall(`${this.endpoint}/${id}`, { method: 'DELETE' });
+              
+              if (!response.success) {
+                throw new Error(response.message || `Error al eliminar ${this.entityName.toLowerCase()}`);
+              }
+              
+              await this.loadData();
+            },
+            {
+              showGlobal: true,
+              successMessage: `Usuario ${itemName} eliminado correctamente`,
+              errorMessage: `Error eliminando ${this.entityName.toLowerCase()}`
+            }
+          );
+        } else {
+          // Fallback sin withLoading
+          await this.ensureAuth();
+          const response = await this.apiCall(`${this.endpoint}/${id}`, { method: 'DELETE' });
+          
+          if (response.success) {
+            this.showSuccess(response.message || `${this.entityName} eliminado exitosamente`);
+            await this.loadData();
+          } else {
+            this.showError(`Error al eliminar ${this.entityName.toLowerCase()}`);
+          }
+        }
+      } catch (err) {
+        if (window.uxUtils) {
+          window.uxUtils.handleApiError(err, `eliminar ${this.entityName.toLowerCase()}`);
+        } else {
+          this.showError('Error: ' + (err instanceof Error ? err.message : String(err)));
+        }
+      }
+    }
+
+    getItemName(item) {
+      return item ? `"${item.name}"` : 'este usuario';
+    }
+
+    getInitials(name) {
+      return name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+    }
+
+    getRoleClass(role) {
+      switch (role) {
+        case 'ADMIN': return 'bg-purple-100 text-purple-800';
+        case 'SUPERVISOR_TECNICO': return 'bg-orange-100 text-orange-800';
+        case 'TECH': return 'bg-blue-100 text-blue-800';
+        case 'CLIENT': return 'bg-green-100 text-green-800';
+        default: return 'bg-gray-100 text-gray-800';
+      }
+    }
+
+    getRoleText(role) {
+      switch (role) {
+        case 'ADMIN': return 'Administrador';
+        case 'SUPERVISOR_TECNICO': return 'Supervisor Técnico';
+        case 'TECH': return 'Técnico';
+        case 'CLIENT': return 'Cliente';
+        default: return role;
+      }
+    }
+
+    getStatusClass(status) {
+      switch (status) {
+        case 'active': return 'bg-green-100 text-green-800';
+        case 'inactive': return 'bg-gray-100 text-gray-800';
+        case 'suspended': return 'bg-red-100 text-red-800';
+        default: return 'bg-gray-100 text-gray-800';
+      }
+    }
+
+    getStatusText(status) {
+      switch (status) {
+        case 'active': return 'Activo';
+        case 'inactive': return 'Inactivo';
+        case 'suspended': return 'Suspendido';
+        default: return status;
+      }
+    }
+  }
+
+  // Initialize the user manager
+  const userManager = new UserManager();
+  
+  // Make it globally available for onclick handlers
+  window.userManager = userManager;
+  
+  // Add event listener for role change
+  document.addEventListener('DOMContentLoaded', () => {
+    const roleSelect = document.querySelector('select[name="role"]');
+    if (roleSelect) {
+      roleSelect.addEventListener('change', (e) => {
+        userManager.toggleNumeroTecnicoField(e.target.value);
+      });
+    }
+  });
+  
+  // Initialize when DOM is ready
+  document.addEventListener('DOMContentLoaded', async () => {
+    // Initialize user manager first
+    await userManager.init();
+    
+    // Then apply RBAC controls
+    await applyUserRBAC();
+  });
+
+  async function applyUserRBAC() {
+    try {
+      // Import RBAC module
+      const { applyPageRBAC, hasRole } = await import('../../lib/rbac.js');
+      
+      // Users page is only accessible to ADMIN
+      if (!hasRole('ADMIN')) {
+        // Hide the entire page content for non-admins
+        document.body.innerHTML = `
+          <div class="min-h-screen flex items-center justify-center bg-gray-50">
+            <div class="text-center">
+              <h1 class="text-2xl font-bold text-gray-900 mb-4">Acceso Denegado</h1>
+              <p class="text-gray-600 mb-6">No tienes permisos para acceder a esta página.</p>
+              <a href="/admin/dashboard" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors">
+                Volver al Dashboard
+              </a>
+            </div>
+          </div>
+        `;
+        return;
+      }
+      
+      // Define page-specific RBAC rules for ADMIN users
+      const userRules = [
+        // New user button - only ADMIN can create users
+        { elementId: 'newBtn', type: 'role', roles: ['ADMIN'] }
+      ];
+      
+      // Apply the rules
+      applyPageRBAC(userRules);
+      
+      console.log('Users: RBAC aplicado correctamente');
+    } catch (error) {
+      console.error('Users: Error aplicando RBAC:', error);
+      // Continue without RBAC if there's an error
+    }
+  }
+</script>
+</SimpleAdminLayout>

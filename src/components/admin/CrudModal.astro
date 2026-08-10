@@ -1,0 +1,43 @@
+---
+// Modal reutilizable para operaciones CRUD
+interface Props {
+  id: string;
+  title?: string;
+}
+
+const { id, title = "Formulario" } = Astro.props;
+---
+
+<div id={id} class="fixed inset-0 z-50 hidden">
+  <div class="fixed inset-0 bg-black bg-opacity-50 transition-opacity"></div>
+  <div class="fixed inset-0 flex items-center justify-center p-4">
+    <div class="bg-white rounded-lg max-w-md w-full p-6 transform transition-all">
+      
+      <h3 class="text-lg font-medium mb-4" id={`${id}Title`}>{title}</h3>
+      
+      <div id={`${id}Content`}>
+        <slot />
+      </div>
+
+      <div id={`${id}Error`} class="hidden mt-4 p-3 bg-red-50 border border-red-200 rounded">
+        <p class="text-red-700 text-sm" id={`${id}ErrorText`}></p>
+      </div>
+
+      <div class="flex gap-3 mt-6">
+        <button 
+          id={`${id}SaveBtn`}
+          class="flex-1 bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          <span id={`${id}SaveText`}>Guardar</span>
+        </button>
+        <button 
+          id={`${id}CancelBtn`}
+          class="flex-1 bg-gray-300 text-gray-700 py-2 rounded-md hover:bg-gray-400 transition-colors"
+        >
+          Cancelar
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
