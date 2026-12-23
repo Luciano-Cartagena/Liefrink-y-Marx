@@ -199,3 +199,17 @@ model Settings {
 
   @@map("settings")
 }
+
+model MantenimientoLog {
+  id          String   @id @default(cuid())
+  tipo        String   // GENERACION_EXITOSA, GENERACION_ERROR, RECUPERACION
+  clientesAfectados Int
+  mantenimientosGenerados Int
+  ejecutadoPor String? // CRON, MANUAL
+  errores     String?  // Detalles de errores si los hay
+  detalles    String?  // JSON con información adicional
+  duracionMs  Int?     // Duración de la ejecución en ms
+  createdAt   DateTime @default(now())
+
+  @@map("mantenimiento_logs")
+}
