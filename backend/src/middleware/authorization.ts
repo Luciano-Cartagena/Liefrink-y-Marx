@@ -68,27 +68,6 @@ export function requireOwnershipOrAdmin(userIdParam: string = 'id') {
   };
 }
 
-// Middleware para verificar acceso a recursos asignados (tickets/orders)
-export function requireAssignedOrAdmin(resourceIdParam: string = 'id', resourceType: 'ticket' | 'order' = 'ticket') {
-  return async (request: FastifyRequest, reply: FastifyReply) => {
-    if (!request.user) {
-      return reply.status(401).send({
-        success: false,
-        message: 'No autenticado'
-      });
-    }
-
-    // Los admins y supervisores pueden acceder a cualquier recurso
-    if (request.user.role === 'ADMIN' || request.user.role === 'SUPERVISOR_TECNICO') {
-      return;
-    }
-
-    // Para técnicos y clientes, verificar asignación/propiedad
-    // Esta verificación se debe hacer en el servicio específico
-    // ya que requiere consulta a la base de datos
-  };
-}
-
 // Helper para verificar si el usuario actual es admin
 export function isAdmin(request: FastifyRequest): boolean {
   return request.user?.role === 'ADMIN';

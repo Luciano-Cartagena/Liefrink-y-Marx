@@ -1,6 +1,6 @@
 import type { FastifyRequest, FastifyReply } from 'fastify';
 import { verifyToken, extractTokenFromHeader } from '../utils/jwt';
-import { getUserById } from '../utils/users';
+import { prisma } from '../lib/prisma';
 import type { AuthenticatedUser } from '../types/auth';
 
 // Extender el tipo de request para incluir user
@@ -33,8 +33,10 @@ export const authenticateToken = async (
       });
     }
 
-    // Obtener usuario actual
-    const user = await getUserById(payload.userId);
+    const user = await prisma.user.findUnique({
+      where: { id: payload.userId },
+      select: { id: true, email: true, name: true, role: true }
+    });
     
     if (!user) {
       return reply.status(401).send({
@@ -43,7 +45,6 @@ export const authenticateToken = async (
       });
     }
 
-    // Agregar usuario al request
     request.user = user;
     
   } catch (error) {

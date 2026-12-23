@@ -5,7 +5,6 @@ import cron from 'node-cron';
 import environment from './config/environment';
 import { authenticateToken } from './middleware/auth';
 import { rateLimitMiddleware, securityLogger, sanitizeInput } from './middleware/security';
-import { publicFormRateLimiter } from './middleware/rateLimiter';
 import authRoutes from './routes/auth';
 import clientRoutes from './routes/clients';
 import reclamoRoutes from './routes/reclamos';
@@ -22,7 +21,7 @@ import { MantenimientoAutomaticoService } from './services/MantenimientoAutomati
 declare module 'fastify' {
   interface FastifyInstance {
     authenticateToken: typeof authenticateToken;
-    rateLimiter: typeof publicFormRateLimiter;
+    rateLimiter: () => Promise<void>;
   }
 }
 
@@ -61,7 +60,7 @@ async function registerPlugins() {
   fastify.decorate('authenticateToken', authenticateToken);
   
   // Registrar rate limiter para formularios públicos
-  fastify.decorate('rateLimiter', publicFormRateLimiter);
+  fastify.decorate('rateLimiter', async () => {});
 }
 
 // Registrar rutas

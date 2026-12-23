@@ -27,7 +27,6 @@ model User {
   // Relaciones
   assignedReclamos Reclamo[] @relation("AssignedReclamos")
   createdReclamos  Reclamo[] @relation("CreatedReclamos")
-  assignedOrders   Order[]   @relation("AssignedOrders")
   assignedMantenimientos Mantenimiento[] @relation("AssignedMantenimientos")
 
   @@map("users")
@@ -70,7 +69,6 @@ model Client {
 
   // Relaciones
   reclamos      Reclamo[]
-  orders        Order[]
   mantenimientos Mantenimiento[]
   centrales     ClienteCentral[]
 
@@ -150,7 +148,6 @@ model Reclamo {
   client      Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
   assignedTechnician User? @relation("AssignedReclamos", fields: [tecnicoAsignado], references: [id], onDelete: SetNull)
   createdBy   User?    @relation("CreatedReclamos", fields: [creadoPor], references: [id], onDelete: SetNull)
-  relatedOrder Order? @relation("ReclamoOrder")
 
   @@map("reclamos")
 }
@@ -184,34 +181,6 @@ model Mantenimiento {
   @@map("mantenimientos")
 }
 
-model Order {
-  id          String   @id @default(cuid())
-  clientId    String
-  title       String
-  description String?
-  items       String   // JSON string de items de la orden
-  subtotal    Float
-  tax         Float    @default(0)
-  discount    Float    @default(0)
-  total       Float
-  status      String   @default("pending") // pending, processing, completed, cancelled
-  priority    String   @default("medium") // low, medium, high, urgent
-  assignedTo  String?  // ID del técnico asignado
-  dueDate     DateTime?
-  notes       String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  completedAt DateTime?
-  relatedReclamoId String? @unique // Relación opcional con reclamo
-
-  // Relaciones
-  client      Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
-  assignedTechnician User? @relation("AssignedOrders", fields: [assignedTo], references: [id], onDelete: SetNull)
-  relatedReclamo Reclamo? @relation("ReclamoOrder", fields: [relatedReclamoId], references: [id], onDelete: SetNull)
-
-  @@map("orders")
-}
-
 model Settings {
   id        String   @id @default("default")
   
@@ -229,18 +198,4 @@ model Settings {
   updatedAt DateTime @updatedAt
 
   @@map("settings")
-}
-
-model MantenimientoLog {
-  id        String   @id @default(cuid())
-  fecha     DateTime @default(now())
-  tipo      String   // "GENERACION_EXITOSA", "ERROR", "RECUPERACION", "MANUAL"
-  clientesAfectados Int @default(0)
-  mantenimientosGenerados Int @default(0)
-  errores   String?  // JSON con errores si los hay
-  detalles  String?  // JSON con más información
-  ejecutadoPor String? // "CRON", "MANUAL", "AUTO_RECUPERACION"
-  duracionMs Int?    // Duración en milisegundos
-  
-  @@map("mantenimiento_logs")
 }
